@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>PBC Karaoké — Périgueux Basket Club</title>
-    <!-- Chargement de Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Police Google Fonts Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -36,7 +34,6 @@
         }
     </script>
     <style>
-        /* Motif subtil de parquet / lignes de terrain de basket en arrière-plan */
         .basket-court-bg {
             background-color: #0B0B0D;
             background-image:
@@ -46,36 +43,21 @@
                 linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
             background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
         }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Masquer la barre de défilement horizontale sur les filtres mobiles */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-
-        /* Animations douces */
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .animate-fade-in {
-            animation: fadeIn 0.22s ease-out forwards;
-        }
+        .animate-fade-in { animation: fadeIn 0.22s ease-out forwards; }
 
-        /* Barre supérieure du lecteur plein écran auto-masquable */
-        #player-topbar {
-            transition: transform 0.3s ease, opacity 0.3s ease;
-        }
+        #player-topbar { transition: transform 0.3s ease, opacity 0.3s ease; }
         #player-topbar.topbar-hidden {
             transform: translateY(-100%);
             opacity: 0;
             pointer-events: none;
         }
-
-        /* S'assurer que l'iframe générée par YT.Player occupe 100% de l'écran */
         #yt-api-player-container iframe {
             width: 100% !important;
             height: 100% !important;
@@ -85,14 +67,14 @@
 </head>
 <body class="basket-court-bg text-white font-sans min-h-screen selection:bg-[#F26500] selection:text-white overflow-x-hidden">
 
-    <!-- Bannière d'alerte protocole file:// (Erreur 153 YouTube) -->
+    <!-- Bannière protocole file:// -->
     <div id="file-protocol-banner" class="hidden bg-[#18140E]/95 border-b border-[#A49B08]/50 px-4 py-3 text-xs sm:text-sm shadow-lg">
         <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex items-start gap-3">
                 <span class="text-lg shrink-0 mt-0.5">🏀</span>
                 <div class="space-y-1">
                     <p class="font-bold text-[#E5D922]">
-                        Fichier ouvert localement (<code class="px-1.5 py-0.5 rounded bg-black/60 text-[#FF7A14]">file://</code>) : YouTube ouvre plus facilement en accès direct ou via un serveur local.
+                        Fichier ouvert localement (<code class="px-1.5 py-0.5 rounded bg-black/60 text-[#FF7A14]">file://</code>) : préférez un serveur local ou GitHub Pages.
                     </p>
                     <p class="text-slate-300 leading-relaxed">
                         Lancez <code class="px-2 py-0.5 rounded bg-black/60 text-[#FF7A14] font-mono select-all">python3 -m http.server 8000</code> puis ouvrez <span class="underline text-white font-semibold">http://localhost:8000</span>, ou publiez sur <span class="text-white font-semibold">GitHub Pages</span>.
@@ -100,7 +82,6 @@
                 </div>
             </div>
 
-            <!-- Interrupteur Mode ouverture directe YouTube -->
             <div class="flex items-center justify-between sm:justify-end gap-3 bg-black/50 px-3.5 py-2 rounded-xl border border-white/15 shrink-0">
                 <label for="direct-youtube-toggle" class="text-xs font-semibold text-white cursor-pointer select-none">
                     Ouvrir directement sur YouTube
@@ -118,10 +99,9 @@
         </div>
     </div>
 
-    <!-- Conteneur Principal -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
-        <!-- 1. En-tête Périgueux Basket Club (PBC) -->
+        <!-- 1. En-tête PBC -->
         <header class="rounded-3xl bg-[#141418]/95 border border-[#A49B08]/35 p-5 sm:p-6 mb-7 shadow-2xl">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                 <div class="flex items-center gap-4">
@@ -132,19 +112,17 @@
                         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#F26500]/15 border border-[#A49B08]/45 text-[11px] font-bold uppercase tracking-wider text-[#E5D922] mb-1.5">
                             <span>🏀 Périgueux Basket Club</span>
                             <span class="text-white/40">•</span>
-                            <span id="header-catalog-badge" class="text-white">240 titres publics</span>
                             <span id="header-catalog-badge" class="text-white">Catalogue public</span>
                         </div>
                         <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
                             PBC <span class="text-[#F26500]">Karaoké</span>
                         </h1>
                         <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
-                            Recherche directe YouTube &amp; catalogue complet pour l'ambiance club, vestiaires et soirées du PBC
+                            Recherche directe YouTube &amp; catalogue pour l'ambiance club, vestiaires et soirées du PBC
                         </p>
                     </div>
                 </div>
 
-                <!-- Actions rapides : Mode ouverture YouTube, + Lien, Import/Export/Reset -->
                 <div class="flex flex-wrap items-center gap-2">
                     <button
                         type="button"
@@ -168,7 +146,6 @@
                         type="button"
                         id="export-json-btn"
                         class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-[#1B1B20] hover:bg-[#23232A] text-slate-200 hover:text-white text-xs font-semibold border border-white/15 transition cursor-pointer"
-                        title="Exporter le catalogue et la file d'attente en JSON"
                     >
                         <span>Exporter JSON</span>
                     </button>
@@ -176,7 +153,6 @@
                     <label
                         for="import-json-input"
                         class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-[#1B1B20] hover:bg-[#23232A] text-slate-200 hover:text-white text-xs font-semibold border border-white/15 transition cursor-pointer"
-                        title="Importer un fichier JSON"
                     >
                         <span>Importer JSON</span>
                     </label>
@@ -186,7 +162,6 @@
                         type="button"
                         id="reset-data-btn"
                         class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-[#1B1B20] hover:bg-rose-950/70 text-rose-300 hover:text-rose-200 text-xs font-semibold border border-rose-500/25 transition cursor-pointer"
-                        title="Réinitialiser le catalogue et la file d'attente"
                     >
                         <span>Réinitialiser</span>
                     </button>
@@ -194,7 +169,7 @@
             </div>
         </header>
 
-        <!-- 2. Grande Barre de Recherche Instantanée & Recherche YouTube Publique -->
+        <!-- 2. Recherche -->
         <section aria-label="Recherche de karaoké" class="max-w-4xl mx-auto mb-7">
             <form id="search-form" class="relative flex flex-col sm:flex-row gap-2.5">
                 <div class="relative flex-1">
@@ -213,7 +188,7 @@
                     <button
                         type="button"
                         id="clear-search-btn"
-                        title="Effacer la recherche"
+                        aria-label="Effacer la recherche"
                         class="hidden absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-white p-1.5 cursor-pointer"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -234,45 +209,34 @@
                     type="button"
                     id="direct-yt-search-btn"
                     class="px-5 py-4 rounded-2xl bg-[#1B1B20] hover:bg-[#23232A] active:scale-[0.98] text-[#E5D922] hover:text-white font-bold text-sm sm:text-base border-2 border-[#A49B08]/60 flex items-center justify-center gap-2 transition cursor-pointer shrink-0"
-                    title="Ouvre directement la recherche publique YouTube avec 'karaoke'"
                 >
                     <span>↗ Recherche YouTube</span>
                 </button>
             </form>
             <p class="text-center text-xs text-slate-400 mt-2.5">
-                Filtre les <span class="text-white font-semibold" id="search-hint-count">240</span> titres en direct ou lance <span class="text-[#E5D922] font-semibold">↗ Recherche YouTube</span> pour ouvrir n'importe quel karaoké public.
                 Filtre les <span class="text-white font-semibold" id="search-hint-count">0</span> titres en direct ou lance <span class="text-[#E5D922] font-semibold">↗ Recherche YouTube</span> pour ouvrir n'importe quel karaoké public.
             </p>
         </section>
 
-        <!-- 3. Rangée de Boutons de Thématiques avec Compteurs -->
+        <!-- 3. Catégories -->
         <section aria-label="Thématiques musicales" class="mb-8">
-            <div id="category-filters" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2 sm:flex-wrap sm:justify-center">
-                <!-- Boutons générés dynamiquement -->
-            </div>
+            <div id="category-filters" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2 sm:flex-wrap sm:justify-center"></div>
         </section>
 
-        <!-- 4. Grille Principale : Catalogue (gauche) + File d'attente (droite) -->
+        <!-- 4. Catalogue + File d'attente -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-            <!-- Catalogue des chansons -->
             <main class="lg:col-span-8">
                 <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
                     <h2 id="section-title" class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
                         <span>🏀</span><span>Toutes les chansons</span>
                     </h2>
                     <span id="songs-count" class="text-xs sm:text-sm font-bold text-[#E5D922] bg-[#141418] px-3.5 py-1 rounded-full border border-[#A49B08]/50">
-                        240 titres
                         0 titre
                     </span>
                 </div>
 
-                <!-- Grille des cartes chansons -->
-                <div id="songs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Cartes générées par JS -->
-                </div>
+                <div id="songs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
 
-                <!-- État vide si la recherche locale ne trouve rien dans le catalogue -->
                 <div id="empty-local-state" class="hidden text-center py-12 px-5 rounded-2xl bg-[#141418] border border-[#A49B08]/40">
                     <div class="w-12 h-12 rounded-2xl bg-[#F26500]/20 text-[#F26500] flex items-center justify-center mx-auto mb-3 text-2xl">
                         🏀
@@ -293,7 +257,6 @@
                 </div>
             </main>
 
-            <!-- 5. Panneau Latéral : File d'attente de la soirée -->
             <aside class="lg:col-span-4 lg:sticky lg:top-6 rounded-2xl bg-[#141418]/95 border border-[#A49B08]/40 p-5 shadow-xl">
                 <div class="flex items-center justify-between mb-4">
                     <div class="flex items-center gap-2.5">
@@ -303,12 +266,9 @@
                             <p class="text-xs text-slate-400">Ordre de passage au micro</p>
                         </div>
                     </div>
-                    <span id="queue-badge" class="px-2.5 py-1 text-xs font-extrabold rounded-full bg-[#F26500] text-white">
-                        0
-                    </span>
+                    <span id="queue-badge" class="px-2.5 py-1 text-xs font-extrabold rounded-full bg-[#F26500] text-white">0</span>
                 </div>
 
-                <!-- Bouton lancer le prochain chanteur de la file -->
                 <button
                     type="button"
                     id="play-next-queue-btn"
@@ -317,7 +277,6 @@
                     <span id="play-next-label">Lancer le prochain chanteur ▶</span>
                 </button>
 
-                <!-- Formulaire rapide d'inscription -->
                 <form id="manual-queue-form" class="space-y-2.5 mb-4 pb-4 border-b border-white/10">
                     <input
                         type="text"
@@ -334,7 +293,7 @@
                         >
                         <button
                             type="submit"
-                            title="Ajouter à la liste"
+                            aria-label="Ajouter à la file"
                             class="px-4 py-2.5 rounded-xl bg-[#F26500] hover:bg-[#FF7A14] text-white text-sm font-extrabold transition cursor-pointer shrink-0"
                         >
                             +
@@ -342,12 +301,8 @@
                     </div>
                 </form>
 
-                <!-- Liste des passages -->
-                <div id="queue-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
-                    <!-- Éléments générés par JS -->
-                </div>
+                <div id="queue-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
 
-                <!-- Pied de file d'attente -->
                 <div id="queue-footer" class="hidden mt-4 pt-3 border-t border-white/10 flex justify-between items-center">
                     <span class="text-xs text-slate-400">Sauvegarde automatique</span>
                     <button
@@ -362,30 +317,17 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- LECTEUR VIDÉO PLEIN ÉCRAN (position: fixed, inset: 0, z-index: 9999)  -->
-    <!-- ===================================================================== -->
+    <!-- Lecteur plein écran -->
     <div id="fullscreen-player" class="fixed inset-0 z-[9999] hidden bg-black flex flex-col">
-
-        <!-- Barre supérieure auto-masquable -->
         <div id="player-topbar" class="fixed top-0 left-0 right-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 bg-gradient-to-b from-black/95 via-black/85 to-transparent backdrop-blur-md border-b border-[#A49B08]/35">
-
-            <!-- Infos titre en cours -->
             <div class="flex items-center gap-3 min-w-0 flex-1">
-                <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#F26500] text-white font-bold shrink-0 shadow-md">
-                    🏀
-                </span>
+                <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#F26500] text-white font-bold shrink-0 shadow-md">🏀</span>
                 <div class="min-w-0">
-                    <h3 id="player-song-title" class="text-sm sm:text-base font-bold text-white truncate">
-                        Titre du karaoké
-                    </h3>
-                    <p id="player-singer-subtitle" class="text-xs text-[#E5D922] truncate">
-                        PBC Karaoké — Mode Plein Écran
-                    </p>
+                    <h3 id="player-song-title" class="text-sm sm:text-base font-bold text-white truncate">Titre du karaoké</h3>
+                    <p id="player-singer-subtitle" class="text-xs text-[#E5D922] truncate">PBC Karaoké — Mode Plein Écran</p>
                 </div>
             </div>
 
-            <!-- Actions du lecteur -->
             <div class="flex items-center gap-2 shrink-0">
                 <button
                     type="button"
@@ -394,7 +336,6 @@
                 >
                     <span>⏭ Suivante</span>
                 </button>
-
                 <a
                     id="player-youtube-link"
                     href="https://www.youtube.com"
@@ -404,7 +345,6 @@
                 >
                     <span>↗ Ouvrir sur YouTube</span>
                 </a>
-
                 <button
                     type="button"
                     id="close-player-btn"
@@ -415,20 +355,14 @@
             </div>
         </div>
 
-        <!-- Conteneur API Officielle YouTube IFrame Player -->
         <div class="w-full h-full bg-black relative flex items-center justify-center">
             <div id="yt-api-player-container" class="w-full h-full"></div>
 
-            <!-- Message de secours en cas d'Erreur 153 / 101 / 150 ou restriction d'intégration -->
             <div id="player-error-fallback" class="hidden absolute inset-0 z-10 bg-[#0B0B0D]/95 flex flex-col items-center justify-center p-6 text-center">
-                <div class="w-16 h-16 rounded-2xl bg-[#F26500]/20 text-[#F26500] flex items-center justify-center text-3xl mb-4 border border-[#A49B08]/50">
-                    🏀
-                </div>
-                <h4 class="text-xl sm:text-2xl font-extrabold text-white mb-2">
-                    Ouverture directe recommandée sur YouTube
-                </h4>
+                <div class="w-16 h-16 rounded-2xl bg-[#F26500]/20 text-[#F26500] flex items-center justify-center text-3xl mb-4 border border-[#A49B08]/50">🏀</div>
+                <h4 class="text-xl sm:text-2xl font-extrabold text-white mb-2">Ouverture directe recommandée sur YouTube</h4>
                 <p id="player-error-reason" class="text-sm text-slate-300 max-w-md mb-6">
-                    Cette vidéo limite la lecture intégrée dans un lecteur externe. Ouvrez-la directement sur YouTube en un clic :
+                    Cette vidéo limite la lecture intégrée ici. Ouvrez-la directement sur YouTube :
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-3">
                     <a
@@ -452,9 +386,7 @@
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODAL : AJOUTER UN LIEN YOUTUBE PERSONNALISÉ                          -->
-    <!-- ===================================================================== -->
+    <!-- Modal ajout lien -->
     <div id="add-link-modal" class="fixed inset-0 z-[9998] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="w-full max-w-md rounded-2xl bg-[#141418] border border-[#A49B08]/50 p-6 shadow-2xl animate-fade-in">
             <div class="flex items-center justify-between mb-4">
@@ -462,7 +394,7 @@
                     <span class="w-8 h-8 rounded-lg bg-[#F26500]/20 text-[#F26500] flex items-center justify-center font-black">+</span>
                     <h3 class="text-lg font-bold text-white">Ajouter un lien YouTube</h3>
                 </div>
-                <button type="button" id="close-add-modal-btn" class="p-1.5 text-slate-400 hover:text-white rounded-lg cursor-pointer">
+                <button type="button" id="close-add-modal-btn" aria-label="Fermer" class="p-1.5 text-slate-400 hover:text-white rounded-lg cursor-pointer">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -485,9 +417,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label for="yt-title-input" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                            Titre de la chanson *
-                        </label>
+                        <label for="yt-title-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Titre *</label>
                         <input
                             type="text"
                             id="yt-title-input"
@@ -497,9 +427,7 @@
                         >
                     </div>
                     <div>
-                        <label for="yt-artist-input" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                            Artiste *
-                        </label>
+                        <label for="yt-artist-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Artiste *</label>
                         <input
                             type="text"
                             id="yt-artist-input"
@@ -511,9 +439,7 @@
                 </div>
 
                 <div>
-                    <label for="yt-category-select" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                        Thématique PBC
-                    </label>
+                    <label for="yt-category-select" class="block text-xs font-semibold text-slate-300 mb-1.5">Thématique PBC</label>
                     <select
                         id="yt-category-select"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0B0D] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F26500]"
@@ -547,19 +473,13 @@
         </div>
     </div>
 
-    <!-- Notification Toast discrète -->
+    <!-- Toast -->
     <div id="toast" class="fixed bottom-5 right-5 z-[10000] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-[#141418] border border-[#A49B08] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-semibold">
         <span class="text-[#F26500] font-black">🏀</span>
         <span id="toast-message">Action effectuée</span>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- LOGIQUE JAVASCRIPT AUTONOME (CATALOGUE DE 240 CHANSONS KARAOKÉ)       -->
-    <!-- ===================================================================== -->
     <script>
-        /**
-         * 1. Définition des thématiques PBC
-         */
         const CATEGORIES = [
             { id: 'all', label: 'Tout', icon: '🏀' },
             { id: 'popular', label: 'Les plus aimés', icon: '🔥' },
@@ -582,253 +502,226 @@
             disney: 'Disney & Films'
         };
 
-        /**
-         * 2. Générateur d'un catalogue riche de 240 chansons karaoké publiques
-         * Chaque titre possède un videoId YouTube vérifié, une URL publique YouTube watch/search
-         * et une requête YouTube "karaoke" prête à être lancée en un clic.
-         */
         function buildCatalog() {
             const seedSongs = [
-                
-// Basket & Arena
-{ title: "We Will Rock You", artist: "Queen", category: "basket", popular: true, videoId: "blikQus8IQ4" },
-{ title: "Eye of the Tiger", artist: "Survivor", category: "basket", popular: true, videoId: "ibq9lBRdGk8" },
-{ title: "Thunderstruck", artist: "AC/DC", category: "basket", popular: true, videoId: "Nx_hfZ1i7SU" },
-{ title: "The Final Countdown", artist: "Europe", category: "basket", popular: true, videoId: "-wI4GeZYHBo" },
-{ title: "Seven Nation Army (Instrumental)", artist: "The White Stripes", category: "basket", popular: true, videoId: "9WkBBouqt8g" },
-{ title: "Smells Like Teen Spirit", artist: "Nirvana", category: "basket", popular: true, videoId: "lMdvpJpaolE" },
-{ title: "Unstoppable", artist: "Sia", category: "basket", popular: true, videoId: "4EG5s4riPe8" },
-{ title: "Bohemian Rhapsody", artist: "Queen", category: "basket", popular: true, videoId: "SZ0xnwXvLzA" },
-{ title: "Believer", artist: "Imagine Dragons", category: "basket", popular: true, videoId: "MkSqj3DZfcE" },
-{ title: "Let It Be", artist: "The Beatles", category: "basket", popular: false, videoId: "FZHfaUsXV_U" },
-{ title: "Lose Yourself", artist: "Eminem", category: "basket", popular: true, videoId: "F-p2BQ4H1nA" },
-{ title: "Without Me", artist: "Eminem", category: "basket", popular: true, videoId: "7XzJ9vg47qw" },
-{ title: "Stan", artist: "Eminem feat. Dido", category: "basket", popular: false, videoId: "N6J3renv2qQ" },
-{ title: "Lose Yourself (Instrumental)", artist: "Eminem", category: "basket", popular: true, videoId: "BETUM7WsWjE" },
-{ title: "More Than Words", artist: "Extreme", category: "basket", popular: false, videoId: "JEVde5_TWkI" },
-{ title: "The Reason", artist: "Hoobastank", category: "basket", popular: false, videoId: "qq9Fx_C739I" },
-{ title: "Beggin'", artist: "Måneskin", category: "basket", popular: true, videoId: "yjQ5hXtXyIo" },
-{ title: "My Way", artist: "Elvis Presley", category: "basket", popular: false, videoId: "8053ZI9p61s" },
-{ title: "Sweet Caroline (Southern Rock Version)", artist: "Neil Diamond", category: "basket", popular: true, videoId: "wfP3hQZ34w4" },
-{ title: "Beat It", artist: "Michael Jackson", category: "basket", popular: true, videoId: "LtrazZDNHgU" },
-{ title: "Oh! Carol (Rock Version)", artist: "Neil Sedaka", category: "basket", popular: false, videoId: "2-kuO2ZEpp8" }
+                // Basket & Arena
+                { title: "We Will Rock You", artist: "Queen", category: "basket", popular: true, videoId: "blikQus8IQ4" },
+                { title: "Eye of the Tiger", artist: "Survivor", category: "basket", popular: true, videoId: "ibq9lBRdGk8" },
+                { title: "Thunderstruck", artist: "AC/DC", category: "basket", popular: true, videoId: "Nx_hfZ1i7SU" },
+                { title: "The Final Countdown", artist: "Europe", category: "basket", popular: true, videoId: "-wI4GeZYHBo" },
+                { title: "Seven Nation Army (Instrumental)", artist: "The White Stripes", category: "basket", popular: true, videoId: "9WkBBouqt8g" },
+                { title: "Smells Like Teen Spirit", artist: "Nirvana", category: "basket", popular: true, videoId: "lMdvpJpaolE" },
+                { title: "Unstoppable", artist: "Sia", category: "basket", popular: true, videoId: "4EG5s4riPe8" },
+                { title: "Bohemian Rhapsody", artist: "Queen", category: "basket", popular: true, videoId: "SZ0xnwXvLzA" },
+                { title: "Believer", artist: "Imagine Dragons", category: "basket", popular: true, videoId: "MkSqj3DZfcE" },
+                { title: "Let It Be", artist: "The Beatles", category: "basket", popular: false, videoId: "FZHfaUsXV_U" },
+                { title: "Lose Yourself", artist: "Eminem", category: "basket", popular: true, videoId: "F-p2BQ4H1nA" },
+                { title: "Without Me", artist: "Eminem", category: "basket", popular: true, videoId: "7XzJ9vg47qw" },
+                { title: "Stan", artist: "Eminem feat. Dido", category: "basket", popular: false, videoId: "N6J3renv2qQ" },
+                { title: "Lose Yourself (Instrumental)", artist: "Eminem", category: "basket", popular: true, videoId: "BETUM7WsWjE" },
+                { title: "More Than Words", artist: "Extreme", category: "basket", popular: false, videoId: "JEVde5_TWkI" },
+                { title: "The Reason", artist: "Hoobastank", category: "basket", popular: false, videoId: "qq9Fx_C739I" },
+                { title: "Beggin'", artist: "Måneskin", category: "basket", popular: true, videoId: "yjQ5hXtXyIo" },
+                { title: "My Way", artist: "Elvis Presley", category: "basket", popular: false, videoId: "8053ZI9p61s" },
+                { title: "Sweet Caroline (Southern Rock Version)", artist: "Neil Diamond", category: "basket", popular: true, videoId: "wfP3hQZ34w4" },
+                { title: "Beat It", artist: "Michael Jackson", category: "basket", popular: true, videoId: "LtrazZDNHgU" },
+                { title: "Oh! Carol (Rock Version)", artist: "Neil Sedaka", category: "basket", popular: false, videoId: "2-kuO2ZEpp8" },
 
-// Disney & Films
-{ title: "Où Est La Vraie Vie", artist: "Maéva Méline", category: "disney", popular: true, videoId: "9jykSgOQ4bE" },
-{ title: "Le Bleu Lumière", artist: "Cerise Calixte", category: "disney", popular: true, videoId: "BCgcD8HdWyM" },
-{ title: "Libérée, Délivrée", artist: "Anaïs Delva", category: "disney", popular: true, videoId: "tEP9_nRwqb0" },
-{ title: "Ce Rêve Bleu", artist: "Karine Costa Ft. Paolo Domingo", category: "disney", popular: true, videoId: "iLA6rFpfKZo" },
-{ title: "Vers Le Ciel", artist: "Maéva Méline", category: "disney", popular: true, videoId: "BIoo6oM_Vzs" },
-{ title: "Soleil Brûlant", artist: "Maéva Méline", category: "disney", popular: false, videoId: "ysE4m-UON2s" },
-{ title: "Comme Un Homme", artist: "Patrick Fiori, Jose Garcia, Thierry, Michel Vigné, Pierre Francois Pistorio & Thierry Ragueneau", category: "disney", popular: true, videoId: "EGzZxH-P-HU" },
-{ title: "Soyez Prêtes", artist: "Jean Piat", category: "disney", popular: false, videoId: "v_wzI1mF3Q4" },
-{ title: "Toujours Dans Mon Coeur", artist: "Frédérique Timont & Phil Collins", category: "disney", popular: true, videoId: "r6KwsurMYQM" },
-{ title: "Je Ne Savais Pas", artist: "Bénédicte Lecroard & Daniel Beretta & Lucie Dolène", category: "disney", popular: false, videoId: "StR3bTyXftM" },
-{ title: "Belle", artist: "Paige O'Hara", category: "disney", popular: true, videoId: "JRh9EZpwnrU" },
-{ title: "Les Bannis Ont Droit d'Amour", artist: "Claudia Benamou & Les Choeurs", category: "disney", popular: false, videoId: "eHa7HVVjQYc" },
-{ title: "Au Détour De La Rivière", artist: "Laura Mayne", category: "disney", popular: true, videoId: "fuS9ns-qedQ" },
-{ title: "Jamais Je N'Avouerai", artist: "Jessica Parker, Mimi Félixine, Norma Ray, Assitan Dembele & Debbie Davis", category: "disney", popular: true, videoId: "hU-rwxUp_Ug" },
-{ title: "Je Veille Sur Toi", artist: "Disney Princesses", category: "disney", popular: false, videoId: "i_bUT1vayTk" },
-{ title: "Le Monde Qui Est Le Mien", artist: "Emmanuel Dahl", category: "disney", popular: false, videoId: "gZdNE5S8lQg" },
-{ title: "L'Amour Brille Sous Les Etoiles", artist: "Maidi Roth", category: "disney", popular: true, videoId: "wwYYYE9XHUY" },
+                // Disney & Films
+                { title: "Où Est La Vraie Vie", artist: "Maéva Méline", category: "disney", popular: true, videoId: "9jykSgOQ4bE" },
+                { title: "Le Bleu Lumière", artist: "Cerise Calixte", category: "disney", popular: true, videoId: "BCgcD8HdWyM" },
+                { title: "Libérée, Délivrée", artist: "Anaïs Delva", category: "disney", popular: true, videoId: "tEP9_nRwqb0" },
+                { title: "Ce Rêve Bleu", artist: "Karine Costa Ft. Paolo Domingo", category: "disney", popular: true, videoId: "iLA6rFpfKZo" },
+                { title: "Vers Le Ciel", artist: "Maéva Méline", category: "disney", popular: true, videoId: "BIoo6oM_Vzs" },
+                { title: "Soleil Brûlant", artist: "Maéva Méline", category: "disney", popular: false, videoId: "ysE4m-UON2s" },
+                { title: "Comme Un Homme", artist: "Patrick Fiori & Troupe", category: "disney", popular: true, videoId: "EGzZxH-P-HU" },
+                { title: "Soyez Prêtes", artist: "Jean Piat", category: "disney", popular: false, videoId: "v_wzI1mF3Q4" },
+                { title: "Toujours Dans Mon Coeur", artist: "Frédérique Timont & Phil Collins", category: "disney", popular: true, videoId: "r6KwsurMYQM" },
+                { title: "Je Ne Savais Pas", artist: "Bénédicte Lecroard", category: "disney", popular: false, videoId: "StR3bTyXftM" },
+                { title: "Belle", artist: "Paige O'Hara", category: "disney", popular: true, videoId: "JRh9EZpwnrU" },
+                { title: "Les Bannis Ont Droit d'Amour", artist: "Claudia Benamou", category: "disney", popular: false, videoId: "eHa7HVVjQYc" },
+                { title: "Au Détour De La Rivière", artist: "Laura Mayne", category: "disney", popular: true, videoId: "fuS9ns-qedQ" },
+                { title: "Jamais Je N'Avouerai", artist: "Jessica Parker & Chœurs", category: "disney", popular: true, videoId: "hU-rwxUp_Ug" },
+                { title: "Je Veille Sur Toi", artist: "Disney Princesses", category: "disney", popular: false, videoId: "i_bUT1vayTk" },
+                { title: "Le Monde Qui Est Le Mien", artist: "Emmanuel Dahl", category: "disney", popular: false, videoId: "gZdNE5S8lQg" },
+                { title: "L'Amour Brille Sous Les Etoiles", artist: "Maidi Roth", category: "disney", popular: true, videoId: "wwYYYE9XHUY" },
 
-// Rap & R&B
-{ title: "Lettre à une femme", artist: "Ninho", category: "rap", popular: true, videoId: "wP9uioQ144I" },
-{ title: "Melodrama", artist: "Disiz & Theodora", category: "rap", popular: true, videoId: "LJ2Z1I-huBw" },
-{ title: "SEXY NANA", artist: "AYA NAKAMURA, LA RVFLEUZE", category: "rap", popular: true, videoId: "EdTn-iop34o" },
-{ title: "Bande Organisée", artist: "Sch, Kofs, Jul, Naps, Soso Maness, Elams, Solda, Houari", category: "rap", popular: true, videoId: "pKMAWRo9qGQ" },
-{ title: "Petit frère (chœurs)", artist: "IAM", category: "rap", popular: true, videoId: "-anxUF756qI" },
-{ title: "Lose Yourself", artist: "Eminem", category: "rap", popular: true, videoId: "F-p2BQ4H1nA" },
-{ title: "Without Me", artist: "Eminem", category: "rap", popular: true, videoId: "7XzJ9vg47qw" },
-{ title: "JALOUX", artist: "Dadju", category: "rap", popular: true, videoId: "sLgfuWCoSrY" },
-{ title: "Still D.R.E.", artist: "Dr. Dre feat. Snoop Dogg", category: "rap", popular: true, videoId: "jFC7AJRtOt4" },
-{ title: "California Love", artist: "2Pac feat. Dr. Dre", category: "rap", popular: true, videoId: "h5jVkRtZ1Ck" },
-{ title: "6.3", artist: "Naps feat. Ninho", category: "rap", popular: true, videoId: "VzzeOCSDHg0" },
-{ title: "Un Poco", artist: "Ninho", category: "rap", popular: true, videoId: "Gfk-eIpk_-o" },
-{ title: "La quête", artist: "Orelsan", category: "rap", popular: true, videoId: "UMrR_Pw9Pec" },
-{ title: "Feu de bois", artist: "Damso", category: "rap", popular: true, videoId: "28jGafSbSXw" },
-{ title: "It Was A Good Day", artist: "Ice Cube", category: "rap", popular: true, videoId: "VZk7YtBdwZg" },
-{ title: "Empire State Of Mind", artist: "Jay-Z feat. Alicia Keys", category: "rap", popular: true, videoId: "52WbRVGAUBI" },
-{ title: "Cuenta", artist: "Ronisia ft. Meryl, Shay", category: "rap", popular: false, videoId: "pd81icfGHV0" },
-{ title: "Simpleng Tao", artist: "Gloc-9", category: "rap", popular: false, videoId: "FRiO9Sn0FBg" },
-{ title: "BAHALA NA BUKAS", artist: "JRLDM", category: "rap", popular: false, videoId: "2IFo80R-nN4" },
-{ title: "HIGH SCORE", artist: "Flow G", category: "rap", popular: false, videoId: "CP6dNYtsUn4" },
-{ title: "Défaite de famille", artist: "Orelsan", category: "rap", popular: true, videoId: "6amOMO6RQgY" },
-{ title: "Pocahontas", artist: "PLK", category: "rap", popular: true, videoId: "USY4xAHFx80" },
-{ title: "San", artist: "Orelsan", category: "rap", popular: true, videoId: "dSzsjuvH2Wc" },
-{ title: "Les Dieux et les Rois", artist: "Bigflo et Oli", category: "rap", popular: true, videoId: "IN1QDn6bVBs" },
-{ title: "FINIS-LES", artist: "La Fève", category: "rap", popular: true, videoId: "MmyDMub46yI" },
-{ title: "En mémoire de nos premiers jours", artist: "Zamdane", category: "rap", popular: true, videoId: "uNOR8hthjw0" },
-{ title: "Forever", artist: "Hamza", category: "rap", popular: true, videoId: "p3t412-M7tI" },
-{ title: "La voisine", artist: "Danyl", category: "rap", popular: false, videoId: "4nnvBE0jZPM" },
-{ title: "Dose", artist: "Danyl", category: "rap", popular: false, videoId: "HtQLHQiP0Qc" },
-{ title: "50 cent (Gingembre #1)", artist: "Ico", category: "rap", popular: false, videoId: "Sr6tyK0q5ro" },
-{ title: "Guapman", artist: "Menace Santana", category: "rap", popular: false, videoId: "QfLL7lamtgU" },
-{ title: "Les règles", artist: "Jeanne", category: "rap", popular: false, videoId: "UvcuRjt7CPg" },
-{ title: "Peur de l'échec (remix)", artist: "Rayton", category: "rap", popular: false, videoId: "_1nLQJ0ldNM" },
-{ title: "Penelope", artist: "Aupinard", category: "rap", popular: true, videoId: "C2vyImAfM4o" },
-{ title: "Penelope pt.2", artist: "Aupinard", category: "rap", popular: true, videoId: "bx3Oux48epg" },
-{ title: "Old Town Road", artist: "Lil Nas X", category: "rap", popular: true, videoId: "FOrx4KV_V68" },
+                // Rap & R&B
+                { title: "Lettre à une femme", artist: "Ninho", category: "raprnb", popular: true, videoId: "wP9uioQ144I" },
+                { title: "Melodrama", artist: "Disiz & Theodora", category: "raprnb", popular: true, videoId: "LJ2Z1I-huBw" },
+                { title: "SEXY NANA", artist: "AYA NAKAMURA, LA RVFLEUZE", category: "raprnb", popular: true, videoId: "EdTn-iop34o" },
+                { title: "Bande Organisée", artist: "13'Organisé", category: "raprnb", popular: true, videoId: "pKMAWRo9qGQ" },
+                { title: "Petit frère (chœurs)", artist: "IAM", category: "raprnb", popular: true, videoId: "-anxUF756qI" },
+                { title: "JALOUX", artist: "Dadju", category: "raprnb", popular: true, videoId: "sLgfuWCoSrY" },
+                { title: "Still D.R.E.", artist: "Dr. Dre feat. Snoop Dogg", category: "raprnb", popular: true, videoId: "jFC7AJRtOt4" },
+                { title: "California Love", artist: "2Pac feat. Dr. Dre", category: "raprnb", popular: true, videoId: "h5jVkRtZ1Ck" },
+                { title: "6.3", artist: "Naps feat. Ninho", category: "raprnb", popular: true, videoId: "VzzeOCSDHg0" },
+                { title: "Un Poco", artist: "Ninho", category: "raprnb", popular: true, videoId: "Gfk-eIpk_-o" },
+                { title: "La quête", artist: "Orelsan", category: "raprnb", popular: true, videoId: "UMrR_Pw9Pec" },
+                { title: "Feu de bois", artist: "Damso", category: "raprnb", popular: true, videoId: "28jGafSbSXw" },
+                { title: "It Was A Good Day", artist: "Ice Cube", category: "raprnb", popular: true, videoId: "VZk7YtBdwZg" },
+                { title: "Empire State Of Mind", artist: "Jay-Z feat. Alicia Keys", category: "raprnb", popular: true, videoId: "52WbRVGAUBI" },
+                { title: "Cuenta", artist: "Ronisia ft. Meryl, Shay", category: "raprnb", popular: false, videoId: "pd81icfGHV0" },
+                { title: "Simpleng Tao", artist: "Gloc-9", category: "raprnb", popular: false, videoId: "FRiO9Sn0FBg" },
+                { title: "BAHALA NA BUKAS", artist: "JRLDM", category: "raprnb", popular: false, videoId: "2IFo80R-nN4" },
+                { title: "HIGH SCORE", artist: "Flow G", category: "raprnb", popular: false, videoId: "CP6dNYtsUn4" },
+                { title: "Défaite de famille", artist: "Orelsan", category: "raprnb", popular: true, videoId: "6amOMO6RQgY" },
+                { title: "Pocahontas", artist: "PLK", category: "raprnb", popular: true, videoId: "USY4xAHFx80" },
+                { title: "San", artist: "Orelsan", category: "raprnb", popular: true, videoId: "dSzsjuvH2Wc" },
+                { title: "Les Dieux et les Rois", artist: "Bigflo et Oli", category: "raprnb", popular: true, videoId: "IN1QDn6bVBs" },
+                { title: "FINIS-LES", artist: "La Fève", category: "raprnb", popular: true, videoId: "MmyDMub46yI" },
+                { title: "En mémoire de nos premiers jours", artist: "Zamdane", category: "raprnb", popular: true, videoId: "uNOR8hthjw0" },
+                { title: "Forever", artist: "Hamza", category: "raprnb", popular: true, videoId: "p3t412-M7tI" },
+                { title: "La voisine", artist: "Danyl", category: "raprnb", popular: false, videoId: "4nnvBE0jZPM" },
+                { title: "Dose", artist: "Danyl", category: "raprnb", popular: false, videoId: "HtQLHQiP0Qc" },
+                { title: "50 cent (Gingembre #1)", artist: "Ico", category: "raprnb", popular: false, videoId: "Sr6tyK0q5ro" },
+                { title: "Guapman", artist: "Menace Santana", category: "raprnb", popular: false, videoId: "QfLL7lamtgU" },
+                { title: "Les règles", artist: "Jeanne", category: "raprnb", popular: false, videoId: "UvcuRjt7CPg" },
+                { title: "Peur de l'échec (remix)", artist: "Rayton", category: "raprnb", popular: false, videoId: "_1nLQJ0ldNM" },
+                { title: "Penelope", artist: "Aupinard", category: "raprnb", popular: true, videoId: "C2vyImAfM4o" },
+                { title: "Penelope pt.2", artist: "Aupinard", category: "raprnb", popular: true, videoId: "bx3Oux48epg" },
+                { title: "Old Town Road", artist: "Lil Nas X", category: "raprnb", popular: true, videoId: "FOrx4KV_V68" },
 
-// Soirée & Fête
-{ title: "Ah ! Le petit vin blanc", artist: "Lina Margy", category: "party", popular: true, videoId: "kZ-kC0oSYJo" },
-{ title: "À la claire fontaine", artist: "Traditionnel", category: "party", popular: false, videoId: "tvgf43Fa5XE" },
-{ title: "Les Lacs du Connemara", artist: "Michel Sardou", category: "party", popular: true, videoId: "b8cEqfZTR8M" },
-{ title: "Allumer le feu", artist: "Johnny Hallyday", category: "party", popular: true, videoId: "jlG_bAC-zkY" },
-{ title: "Dancing Queen", artist: "ABBA", category: "party", popular: true, videoId: "7fCMws3U2zE" },
-{ title: "I Will Survive", artist: "Gloria Gaynor", category: "party", popular: true, videoId: "l7cJwvvWopk" },
-{ title: "Uptown Funk", artist: "Mark Ronson ft. Bruno Mars", category: "party", popular: true, videoId: "u-TsARZWbRk" },
-{ title: "Don't Stop Me Now", artist: "Queen", category: "party", popular: true, videoId: "fuMN34FeSL4" },
-{ title: "Born To Be Alive", artist: "Patrick Hernandez", category: "party", popular: true, videoId: "Hawbo4Ky2tE" },
-{ title: "Stayin' Alive", artist: "Bee Gees", category: "party", popular: true, videoId: "w-bGMo4q-aA" },
-{ title: "Le chasseur (Les oies sauvages)", artist: "Collectif Métissé", category: "party", popular: false, videoId: "6GmAvyFYzc0" },
-{ title: "Cancion del mariachi", artist: "Antonio Banderas & Los Lobos", category: "party", popular: true, videoId: "UzEH7Oe22TE" },
-{ title: "Ça fait rire les oiseaux", artist: "La Compagnie Créole", category: "party", popular: true, videoId: "AdKUCoHnCUA" },
-{ title: "Uptown Funk", artist: "Mark Ronson ft. Bruno Mars", category: "party", popular: true, videoId: "F3R6eJKAz4M" },
-{ title: "I Will Survive", artist: "Gloria Gaynor", category: "party", popular: true, videoId: "ehqhfZvaPNM" },
-{ title: "Umbrella", artist: "Rihanna", category: "party", popular: true, videoId: "xCJtwKRysQU" },
-{ title: "Versace on the Floor", artist: "Bruno Mars", category: "party", popular: false, videoId: "Zg0Pqqse1e0" },
-{ title: "La Seine", artist: "Vanessa Paradis & M", category: "party", popular: true, videoId: "ky2U4r-XFvw" },
-{ title: "Can't Take My Eyes Off You / Dancing Queen / I Love The Nightlife (Medley)", artist: "Gloria Gaynor / ABBA / Alicia Bridges", category: "party", popular: true, videoId: "otsXtD7lY9w" },
-{ title: "Sweetnotes Dance Music Medley (Ob-La-Di Ob-La-Da / Beautiful Sunday)", artist: "The Beatles / Daniel Boone", category: "party", popular: true, videoId: "5BRA3nYQ10k" },
-                
-// Variété FR
-{ title: "Confessions nocturnes", artist: "Diam's & Vitaa", category: "french", popular: true, videoId: "CdOnNTFFiSA" },
-{ title: "Douce France", artist: "Charles Trenet", category: "french", popular: true, videoId: "mJpWdWVug4w" },
-{ title: "Rien ne me changera", artist: "Jonatan Cerrada", category: "french", popular: false, videoId: "x0ss7M0Mqo8" },
-{ title: "Retiens La Nuit", artist: "Johnny Hallyday", category: "french", popular: true, videoId: "rO66hr4P9hg" },
-{ title: "Tombé pour elle", artist: "Pascal Obispo", category: "french", popular: false, videoId: "dMpwkm6gULA" },
-{ title: "La chanson de Candy", artist: "Candy", category: "french", popular: false, videoId: "Gad50F0VP_4" },
-{ title: "Le géant de papier", artist: "Jean-Jacques Lafon", category: "french", popular: true, videoId: "phiOQxLhvls" },
-{ title: "Popcorn salé", artist: "Santa", category: "french", popular: true, videoId: "r1xzd_ZuQk8" },
-{ title: "Voyage voyage (Karaoké Piano)", artist: "Desireless", category: "french", popular: false, videoId: "iwFxzkDaM8E" },
-{ title: "Je te donne", artist: "Jean-Jacques Goldman", category: "french", popular: true, videoId: "7XAkeAKHmXk" },
-{ title: "Envole-moi", artist: "Jean-Jacques Goldman", category: "french", popular: true, videoId: "KAjCUSgPCAo" },
-{ title: "Tournent les violons", artist: "Jean-Jacques Goldman", category: "french", popular: false, videoId: "-1NzcBYFnIs" },
-{ title: "Sous le vent", artist: "Garou & Céline Dion", category: "french", popular: true, videoId: "QrElimy44X4" },
-{ title: "Prière païenne", artist: "Céline Dion", category: "french", popular: false, videoId: "oBUF6UByz1M" },
-{ title: "Mistral Gagnant", artist: "Renaud", category: "french", popular: true, videoId: "H9lwV8Dp9DI" },
-{ title: "La ballade nord-irlandaise", artist: "Renaud", category: "french", popular: false, videoId: "p6rl_joD36s" },
-{ title: "Le chasseur", artist: "Michel Delpech", category: "french", popular: true, videoId: "3JYqVU-9guo" },
-{ title: "Pour un flirt", artist: "Michel Delpech", category: "french", popular: true, videoId: "3CQ7fnwzg_8" },
-{ title: "L'oiseau et l'enfant", artist: "Marie Myriam", category: "french", popular: false, videoId: "KPZ6pLiDxDE" },
-{ title: "Jour 1", artist: "Louane", category: "french", popular: true, videoId: "zh94MiECL_U" },
-{ title: "Je joue de la musique", artist: "Calogero", category: "french", popular: false, videoId: "1NWst5ztzv8" },
-{ title: "La ballade des gens heureux", artist: "Gérard Lenormand", category: "french", popular: false, videoId: "5CVtWgJ4Mu8" },
-{ title: "Je t'aimais, je t'aime et je t'aimerai", artist: "Francis Cabrel", category: "french", popular: true, videoId: "ztDIRG-RQfA" },
-{ title: "3SEX", artist: "Indochine & Christine and the Queens", category: "french", popular: false, videoId: "sMmXjw2Udj0" },
-{ title: "Lettre à France", artist: "Michel Polnareff", category: "french", popular: true, videoId: "LSWh4Qh0G60" },
-{ title: "Mon vieux", artist: "Daniel Guichard", category: "french", popular: true, videoId: "BGMM0BvTC_o" },
-{ title: "L'aigle noir", artist: "Barbara", category: "french", popular: false, videoId: "tn35Glcnk1o" },
-{ title: "Medley Mike Brant", artist: "Mike Brant", category: "french", popular: false, videoId: "ty8T4CymEJo" },
-{ title: "D'amour ou d'amitié", artist: "Céline Dion", category: "french", popular: false, videoId: "sO6dQ5ha50U" },
-{ title: "Medley année 80 français", artist: "Funkyz", category: "french", popular: true, videoId: "dS0e72D7u1Y" },
-{ title: "Vivo per lei", artist: "Andrea Bocelli & Hélène Ségara", category: "french", popular: true, videoId: "tZ_L-t-3mjU" },
-{ title: "Melodrama", artist: "Disiz & Theodora", category: "french", popular: false, videoId: "LJ2Z1I-huBw" },
-{ title: "Dommage", artist: "Bigflo & Oli", category: "french", popular: true, videoId: "F_esa-CozoM" },
-{ title: "Requiem pour un fou (Live 98)", artist: "Johnny Hallyday & Lara Fabian", category: "french", popular: false, videoId: "Kr4YvBlOLCw" },
-{ title: "Medley Années 80 Français", artist: "MrMonlolo31 Karaoké", category: "french", popular: true, videoId: "CGvje0raZFI" },
-{ title: "Medley Ambiance Français", artist: "MrMonlolo31 Karaoké", category: "french", popular: true, videoId: "rTzNydWN3_w" },
-{ title: "Je te promets (Duo)", artist: "Johnny Hallyday & Amel Bent", category: "french", popular: true, videoId: "rP8inaADAfc" },
-{ title: "Tu es mon autre (Duo)", artist: "Lara Fabian & Maurane", category: "french", popular: true, videoId: "JZL_-EWQmcg" },
-{ title: "La Javanaise", artist: "Serge Gainsbourg", category: "french", popular: true, videoId: "XPxWk9eCvrY" },
-{ title: "Le poinçonneur des lilas", artist: "Serge Gainsbourg", category: "french", popular: true, videoId: "S2CE-ewHXuM" },
-{ title: "L'eau à la bouche", artist: "Serge Gainsbourg", category: "french", popular: false, videoId: "PxxozwnwaBs" },
-{ title: "1987", artist: "Calogero", category: "french", popular: true, videoId: "ZAMbfEXsJ_o" },
-{ title: "Je suis un homme", artist: "Zazie", category: "french", popular: true, videoId: "9VgLgk257g0" },
-{ title: "Corps", artist: "Yseult", category: "french", popular: true, videoId: "4ppUDCInycM" },
-{ title: "Éblouie par la nuit", artist: "Zaz", category: "french", popular: true, videoId: "3c2lVR5x-ug" },
-{ title: "Dernier métro", artist: "Kendji Girac & Gims", category: "french", popular: true, videoId: "q9VYLhDLyKQ" },
-{ title: "Formidable", artist: "Stromae", category: "french", popular: true, videoId: "heGL1ayC4L8" },
-{ title: "Mieux que nous (Duo)", artist: "M. Pokora & Soprano", category: "french", popular: true, videoId: "Gt3d_FLykkE" },
-{ title: "Si tu pars", artist: "M. Pokora", category: "french", popular: false, videoId: "0tZzIK0vnkA" },
-{ title: "Si on disait", artist: "M. Pokora", category: "french", popular: true, videoId: "e5M8EPv9WP4" },
-{ title: "Égaré", artist: "M. Pokora", category: "french", popular: false, videoId: "LoImxwYhuM8" },
-{ title: "Respire encore", artist: "Clara Luciani", category: "french", popular: true, videoId: "s-ZzVNX1Wf0" },
-{ title: "Bravo tu as gagné", artist: "Clara Luciani", category: "french", popular: true, videoId: "GyVNg_QiMXU" },
-{ title: "Le reste", artist: "Clara Luciani", category: "french", popular: true, videoId: "GRcRWptSSVU" },
-{ title: "Drôle d'époque", artist: "Clara Luciani", category: "french", popular: false, videoId: "wTGkt0zBEIs" },
-{ title: "Rame", artist: "Alain Souchon", category: "french", popular: false, videoId: "K_8WUL4VBaI" },
-{ title: "La ballade de Jim", artist: "Alain Souchon", category: "french", popular: true, videoId: "bBFmIcA4erY" },
-{ title: "Désenchantée", artist: "Mylène Farmer", category: "french", popular: true, videoId: "5p7RC4CloL0" },
-{ title: "Femme libérée", artist: "Cookie Dingler", category: "80s90s", popular: true, videoId: "UXMw9Tv825o" },
-{ title: "Partenaire particulier", artist: "Partenaire Particulier", category: "80s90s", popular: true, videoId: "s6pw5_Vo8Zk" },
-{ title: "Eve Lève-toi", artist: "Julie Pietri", category: "80s90s", popular: true, videoId: "Wz9OjkAqslE" },
+                // Soirée & Fête
+                { title: "Ah ! Le petit vin blanc", artist: "Lina Margy", category: "party", popular: true, videoId: "kZ-kC0oSYJo" },
+                { title: "À la claire fontaine", artist: "Traditionnel", category: "party", popular: false, videoId: "tvgf43Fa5XE" },
+                { title: "Les Lacs du Connemara", artist: "Michel Sardou", category: "party", popular: true, videoId: "b8cEqfZTR8M" },
+                { title: "Allumer le feu", artist: "Johnny Hallyday", category: "party", popular: true, videoId: "jlG_bAC-zkY" },
+                { title: "Dancing Queen", artist: "ABBA", category: "party", popular: true, videoId: "7fCMws3U2zE" },
+                { title: "I Will Survive", artist: "Gloria Gaynor", category: "party", popular: true, videoId: "l7cJwvvWopk" },
+                { title: "Uptown Funk", artist: "Mark Ronson ft. Bruno Mars", category: "party", popular: true, videoId: "u-TsARZWbRk" },
+                { title: "Don't Stop Me Now", artist: "Queen", category: "party", popular: true, videoId: "fuMN34FeSL4" },
+                { title: "Born To Be Alive", artist: "Patrick Hernandez", category: "party", popular: true, videoId: "Hawbo4Ky2tE" },
+                { title: "Stayin' Alive", artist: "Bee Gees", category: "party", popular: true, videoId: "w-bGMo4q-aA" },
+                { title: "Le chasseur (Les oies sauvages)", artist: "Collectif Métissé", category: "party", popular: false, videoId: "6GmAvyFYzc0" },
+                { title: "Cancion del mariachi", artist: "Antonio Banderas & Los Lobos", category: "party", popular: true, videoId: "UzEH7Oe22TE" },
+                { title: "Ça fait rire les oiseaux", artist: "La Compagnie Créole", category: "party", popular: true, videoId: "AdKUCoHnCUA" },
+                { title: "Umbrella", artist: "Rihanna", category: "party", popular: true, videoId: "xCJtwKRysQU" },
+                { title: "Versace on the Floor", artist: "Bruno Mars", category: "party", popular: false, videoId: "Zg0Pqqse1e0" },
+                { title: "La Seine", artist: "Vanessa Paradis & M", category: "party", popular: true, videoId: "ky2U4r-XFvw" },
+                { title: "Can't Take My Eyes Off You / Dancing Queen Medley", artist: "Gloria Gaynor / ABBA", category: "party", popular: true, videoId: "otsXtD7lY9w" },
+                { title: "Dance Music Medley", artist: "The Beatles / Daniel Boone", category: "party", popular: true, videoId: "5BRA3nYQ10k" },
 
-// Années 80 & 90
-{ title: "Karma Police", artist: "Radiohead", category: "80s90s", popular: true, videoId: "MtwcEILAyDg" },
-{ title: "Fake Plastic Trees", artist: "Radiohead", category: "80s90s", popular: true, videoId: "k2t4j25sIjU" },
-{ title: "Linger", artist: "The Cranberries", category: "80s90s", popular: true, videoId: "HTvAzaab6dQ" },
-{ title: "Ode To My Family", artist: "The Cranberries", category: "80s90s", popular: true, videoId: "3Z7zXWKnF-c" },
-{ title: "Animal Instinct", artist: "The Cranberries", category: "80s90s", popular: false, videoId: "Vm5UgSe-R1I" },
-{ title: "Song 2", artist: "Blur", category: "80s90s", popular: true, videoId: "cq21c73K1L4" },
-{ title: "Friday I'm In Love", artist: "The Cure", category: "80s90s", popular: true, videoId: "eNQE0n5_6pE" },
-{ title: "Every You Every Me", artist: "Placebo", category: "80s90s", popular: true, videoId: "_S6Tg4XmslQ" },
-{ title: "Love Will Tear Us Apart", artist: "Joy Division", category: "80s90s", popular: true, videoId: "42Nij5mkhV4" },
-{ title: "Against All Odds", artist: "Phil Collins", category: "80s90s", popular: true, videoId: "-C-WPCQtT8w" },
-{ title: "Billie Jean", artist: "Michael Jackson", category: "80s90s", popular: true, videoId: "KoCzgwdh3bU" },
-{ title: "Take On Me", artist: "a-ha", category: "80s90s", popular: true, videoId: "IK8er6b363U" },
-{ title: "Like a Prayer", artist: "Madonna", category: "80s90s", popular: true, videoId: "nFKDDce4WV0" },
-{ title: "Sweet Child o' Mine", artist: "Guns N' Roses", category: "80s90s", popular: true, videoId: "TBxAAOOJzL8" },
-{ title: "Total Eclipse of the Heart", artist: "Bonnie Tyler", category: "80s90s", popular: true, videoId: "pnJRZU4oAi8" },
-{ title: "Eyes Without A Face", artist: "Billy Idol", category: "80s90s", popular: false, videoId: "PT-d7X6AHUU" },
-{ title: "Save A Prayer", artist: "Duran Duran", category: "80s90s", popular: false, videoId: "ECUG5z06c80" },
-{ title: "Something's Gotten Hold Of My Heart", artist: "Marc Almond & Gene Pitney", category: "80s90s", popular: false, videoId: "VY-af4RDx_Q" },
-{ title: "Enjoy The Silence", artist: "Depeche Mode", category: "80s90s", popular: true, videoId: "i3xRfb9ea-g" },
-{ title: "Total Eclipse Of The Heart", artist: "Bonnie Tyler", category: "80s90s", popular: true, videoId: "hSokxWNdIHw" },
-{ title: "I Want It That Way", artist: "Backstreet Boys", category: "80s90s", popular: true, videoId: "Y1J1nCDX7VM" },
-{ title: "Fernando", artist: "ABBA", category: "80s90s", popular: false, videoId: "mHFIRslUMfA" },
-{ title: "L'italiano (Lasciatemi cantare)", artist: "Toto Cutugno", category: "80s90s", popular: false, videoId: "Ejp1BCheRtI" },
-{ title: "Insieme 1992", artist: "Toto Cutugno", category: "80s90s", popular: false, videoId: "7fyzteU9nJI" },
-{ title: "Don't You (Forget About Me)", artist: "Simple Minds", category: "80s90s", popular: true, videoId: "749wcMRO4P0" },
-{ title: "Karma Chameleon", artist: "Culture Club", category: "80s90s", popular: true, videoId: "c6GV-BkCPes" },
-{ title: "Pictures Of You", artist: "The Cure", category: "80s90s", popular: false, videoId: "3bDf8LWOaTk" },
-{ title: "Big In Japan", artist: "Alphaville", category: "80s90s", popular: true, videoId: "_qFfGbKFclM" },
-{ title: "Breakfast At Tiffany's", artist: "Deep Blue Something", category: "80s90s", popular: false, videoId: "S5Cz-UCVhwk" },
-{ title: "J'ai demandé à la Lune", artist: "Indochine", category: "80s90s", popular: true, videoId: "NmmZi1Vcz8k" },
-{ title: "Et si tu n'existais pas", artist: "Joe Dassin", category: "80s90s", popular: true, videoId: "skVm_jfQPNo" },
-{ title: "Cancion del mariachi", artist: "Antonio Banderas & Los Lobos", category: "80s90s", popular: false, videoId: "UzEH7Oe22TE" },
-{ title: "Where Are You Now", artist: "Nazareth", category: "80s90s", popular: false, videoId: "cc6zGllaPx4" },
-{ title: "You and I", artist: "Kenny Rogers", category: "80s90s", popular: false, videoId: "LI6poqEM_9M" }
-{ title: "She's Gone", artist: "Steelheart", category: "80s90s", popular: false, videoId: "PH4H5UlI4QM" },
+                // Variété FR
+                { title: "Confessions nocturnes", artist: "Diam's & Vitaa", category: "french", popular: true, videoId: "CdOnNTFFiSA" },
+                { title: "Douce France", artist: "Charles Trenet", category: "french", popular: true, videoId: "mJpWdWVug4w" },
+                { title: "Rien ne me changera", artist: "Jonatan Cerrada", category: "french", popular: false, videoId: "x0ss7M0Mqo8" },
+                { title: "Retiens La Nuit", artist: "Johnny Hallyday", category: "french", popular: true, videoId: "rO66hr4P9hg" },
+                { title: "Tombé pour elle", artist: "Pascal Obispo", category: "french", popular: false, videoId: "dMpwkm6gULA" },
+                { title: "La chanson de Candy", artist: "Candy", category: "french", popular: false, videoId: "Gad50F0VP_4" },
+                { title: "Le géant de papier", artist: "Jean-Jacques Lafon", category: "french", popular: true, videoId: "phiOQxLhvls" },
+                { title: "Popcorn salé", artist: "Santa", category: "french", popular: true, videoId: "r1xzd_ZuQk8" },
+                { title: "Voyage voyage (Karaoké Piano)", artist: "Desireless", category: "french", popular: false, videoId: "iwFxzkDaM8E" },
+                { title: "Je te donne", artist: "Jean-Jacques Goldman", category: "french", popular: true, videoId: "7XAkeAKHmXk" },
+                { title: "Envole-moi", artist: "Jean-Jacques Goldman", category: "french", popular: true, videoId: "KAjCUSgPCAo" },
+                { title: "Tournent les violons", artist: "Jean-Jacques Goldman", category: "french", popular: false, videoId: "-1NzcBYFnIs" },
+                { title: "Sous le vent", artist: "Garou & Céline Dion", category: "french", popular: true, videoId: "QrElimy44X4" },
+                { title: "Prière païenne", artist: "Céline Dion", category: "french", popular: false, videoId: "oBUF6UByz1M" },
+                { title: "Mistral Gagnant", artist: "Renaud", category: "french", popular: true, videoId: "H9lwV8Dp9DI" },
+                { title: "La ballade nord-irlandaise", artist: "Renaud", category: "french", popular: false, videoId: "p6rl_joD36s" },
+                { title: "Le chasseur", artist: "Michel Delpech", category: "french", popular: true, videoId: "3JYqVU-9guo" },
+                { title: "Pour un flirt", artist: "Michel Delpech", category: "french", popular: true, videoId: "3CQ7fnwzg_8" },
+                { title: "L'oiseau et l'enfant", artist: "Marie Myriam", category: "french", popular: false, videoId: "KPZ6pLiDxDE" },
+                { title: "Jour 1", artist: "Louane", category: "french", popular: true, videoId: "zh94MiECL_U" },
+                { title: "Je joue de la musique", artist: "Calogero", category: "french", popular: false, videoId: "1NWst5ztzv8" },
+                { title: "La ballade des gens heureux", artist: "Gérard Lenormand", category: "french", popular: false, videoId: "5CVtWgJ4Mu8" },
+                { title: "Je t'aimais, je t'aime et je t'aimerai", artist: "Francis Cabrel", category: "french", popular: true, videoId: "ztDIRG-RQfA" },
+                { title: "3SEX", artist: "Indochine & Christine and the Queens", category: "french", popular: false, videoId: "sMmXjw2Udj0" },
+                { title: "Lettre à France", artist: "Michel Polnareff", category: "french", popular: true, videoId: "LSWh4Qh0G60" },
+                { title: "Mon vieux", artist: "Daniel Guichard", category: "french", popular: true, videoId: "BGMM0BvTC_o" },
+                { title: "L'aigle noir", artist: "Barbara", category: "french", popular: false, videoId: "tn35Glcnk1o" },
+                { title: "Medley Mike Brant", artist: "Mike Brant", category: "french", popular: false, videoId: "ty8T4CymEJo" },
+                { title: "D'amour ou d'amitié", artist: "Céline Dion", category: "french", popular: false, videoId: "sO6dQ5ha50U" },
+                { title: "Medley année 80 français", artist: "Funkyz", category: "french", popular: true, videoId: "dS0e72D7u1Y" },
+                { title: "Vivo per lei", artist: "Andrea Bocelli & Hélène Ségara", category: "french", popular: true, videoId: "tZ_L-t-3mjU" },
+                { title: "Dommage", artist: "Bigflo & Oli", category: "french", popular: true, videoId: "F_esa-CozoM" },
+                { title: "Requiem pour un fou (Live 98)", artist: "Johnny Hallyday & Lara Fabian", category: "french", popular: false, videoId: "Kr4YvBlOLCw" },
+                { title: "Medley Années 80 Français", artist: "MrMonlolo31 Karaoké", category: "french", popular: true, videoId: "CGvje0raZFI" },
+                { title: "Medley Ambiance Français", artist: "MrMonlolo31 Karaoké", category: "french", popular: true, videoId: "rTzNydWN3_w" },
+                { title: "Je te promets (Duo)", artist: "Johnny Hallyday & Amel Bent", category: "french", popular: true, videoId: "rP8inaADAfc" },
+                { title: "Tu es mon autre (Duo)", artist: "Lara Fabian & Maurane", category: "french", popular: true, videoId: "JZL_-EWQmcg" },
+                { title: "La Javanaise", artist: "Serge Gainsbourg", category: "french", popular: true, videoId: "XPxWk9eCvrY" },
+                { title: "Le poinçonneur des lilas", artist: "Serge Gainsbourg", category: "french", popular: true, videoId: "S2CE-ewHXuM" },
+                { title: "L'eau à la bouche", artist: "Serge Gainsbourg", category: "french", popular: false, videoId: "PxxozwnwaBs" },
+                { title: "1987", artist: "Calogero", category: "french", popular: true, videoId: "ZAMbfEXsJ_o" },
+                { title: "Je suis un homme", artist: "Zazie", category: "french", popular: true, videoId: "9VgLgk257g0" },
+                { title: "Corps", artist: "Yseult", category: "french", popular: true, videoId: "4ppUDCInycM" },
+                { title: "Éblouie par la nuit", artist: "Zaz", category: "french", popular: true, videoId: "3c2lVR5x-ug" },
+                { title: "Dernier métro", artist: "Kendji Girac & Gims", category: "french", popular: true, videoId: "q9VYLhDLyKQ" },
+                { title: "Formidable", artist: "Stromae", category: "french", popular: true, videoId: "heGL1ayC4L8" },
+                { title: "Mieux que nous (Duo)", artist: "M. Pokora & Soprano", category: "french", popular: true, videoId: "Gt3d_FLykkE" },
+                { title: "Si tu pars", artist: "M. Pokora", category: "french", popular: false, videoId: "0tZzIK0vnkA" },
+                { title: "Si on disait", artist: "M. Pokora", category: "french", popular: true, videoId: "e5M8EPv9WP4" },
+                { title: "Égaré", artist: "M. Pokora", category: "french", popular: false, videoId: "LoImxwYhuM8" },
+                { title: "Respire encore", artist: "Clara Luciani", category: "french", popular: true, videoId: "s-ZzVNX1Wf0" },
+                { title: "Bravo tu as gagné", artist: "Clara Luciani", category: "french", popular: true, videoId: "GyVNg_QiMXU" },
+                { title: "Le reste", artist: "Clara Luciani", category: "french", popular: true, videoId: "GRcRWptSSVU" },
+                { title: "Drôle d'époque", artist: "Clara Luciani", category: "french", popular: false, videoId: "wTGkt0zBEIs" },
+                { title: "Rame", artist: "Alain Souchon", category: "french", popular: false, videoId: "K_8WUL4VBaI" },
+                { title: "La ballade de Jim", artist: "Alain Souchon", category: "french", popular: true, videoId: "bBFmIcA4erY" },
+                { title: "Désenchantée", artist: "Mylène Farmer", category: "french", popular: true, videoId: "5p7RC4CloL0" },
+                { title: "Femme libérée", artist: "Cookie Dingler", category: "80s90s", popular: true, videoId: "UXMw9Tv825o" },
+                { title: "Partenaire particulier", artist: "Partenaire Particulier", category: "80s90s", popular: true, videoId: "s6pw5_Vo8Zk" },
+                { title: "Eve Lève-toi", artist: "Julie Pietri", category: "80s90s", popular: true, videoId: "Wz9OjkAqslE" },
 
-// Pop & Rock
-{ title: "More Than Words", artist: "Extreme", category: "poprock", popular: true, videoId: "JEVde5_TWkI" },
-{ title: "The Reason", artist: "Hoobastank", category: "poprock", popular: true, videoId: "qq9Fx_C739I" },
-{ title: "Time Is Running Out", artist: "Muse", category: "poprock", popular: true, videoId: "XmJeo1HsDo4" },
-{ title: "Uprising (Instrumental)", artist: "Muse", category: "poprock", popular: true, videoId: "0AWSxPu3Dyw" },
-{ title: "Running Up That Hill", artist: "Placebo", category: "poprock", popular: false, videoId: "2B1016LriYo" },
-{ title: "Heaven Knows", artist: "Skate Avenue PH", category: "poprock", popular: false, videoId: "xUAFW1hT69Q" },
-{ title: "Bohemian Rhapsody", artist: "Queen", category: "poprock", popular: true, videoId: "oVbXpK_BRbw" },
-{ title: "Rolling in the Deep", artist: "Adele", category: "poprock", popular: true, videoId: "lgm4izk7qag" },
-{ title: "When We Were Young", artist: "Adele", category: "poprock", popular: false, videoId: "mj1ADaIGot4" },
-{ title: "Viva La Vida", artist: "Coldplay", category: "poprock", popular: true, videoId: "4DoNSYU4GmI" },
-{ title: "Die With A Smile", artist: "Lady Gaga & Bruno Mars", category: "poprock", popular: true, videoId: "1--pwdu-eJE" },
-{ title: "Talking To The Moon", artist: "Bruno Mars", category: "poprock", popular: false, videoId: "Kq8zlXS2bUg" },
-{ title: "Dream On", artist: "Aerosmith", category: "poprock", popular: false, videoId: "x9Sy1jtmB7w" },
-{ title: "The Light Will Stay On", artist: "The Walkabouts", category: "poprock", popular: false, videoId: "1FJAFGo9xRE" },
-{ title: "Zombie", artist: "The Cranberries", category: "poprock", popular: true, videoId: "e7yd3oDG0Yg" },
-{ title: "Every Breath You Take", artist: "The Police", category: "poprock", popular: true, videoId: "pEZEyVbAxyE" },
-{ title: "Losing My Religion", artist: "R.E.M.", category: "poprock", popular: true, videoId: "zMRULhgHBcE" },
-{ title: "The Best", artist: "Tina Turner", category: "poprock", popular: true, videoId: "CxvC_TrfgNE" },
-{ title: "Creep", artist: "Radiohead", category: "poprock", popular: true, videoId: "ZFg3XnyILPk" },
-{ title: "Dancing On My Own", artist: "Calum Scott", category: "poprock", popular: true, videoId: "wmN_JrC0ObA" },
-{ title: "Thank You", artist: "Dido", category: "poprock", popular: false, videoId: "vg79oI8qrmg" },
-{ title: "I Kissed A Girl (Jazz Style)", artist: "Katy Perry", category: "poprock", popular: false, videoId: "kOJbYD6Nea0" }
-            
-            const combined = [...seedSongs];
-            extraTitles.forEach(([title, artist, category, popular], idx) => {
-                const fallbackSource = seedSongs[idx % seedSongs.length];
-                combined.push({
-                    title,
-                    artist,
-                    category,
-                    popular,
-                    videoId: fallbackSource.videoId
-                });
-            });
+                // Années 80 & 90
+                { title: "Karma Police", artist: "Radiohead", category: "80s90s", popular: true, videoId: "MtwcEILAyDg" },
+                { title: "Fake Plastic Trees", artist: "Radiohead", category: "80s90s", popular: true, videoId: "k2t4j25sIjU" },
+                { title: "Linger", artist: "The Cranberries", category: "80s90s", popular: true, videoId: "HTvAzaab6dQ" },
+                { title: "Ode To My Family", artist: "The Cranberries", category: "80s90s", popular: true, videoId: "3Z7zXWKnF-c" },
+                { title: "Animal Instinct", artist: "The Cranberries", category: "80s90s", popular: false, videoId: "Vm5UgSe-R1I" },
+                { title: "Song 2", artist: "Blur", category: "80s90s", popular: true, videoId: "cq21c73K1L4" },
+                { title: "Friday I'm In Love", artist: "The Cure", category: "80s90s", popular: true, videoId: "eNQE0n5_6pE" },
+                { title: "Every You Every Me", artist: "Placebo", category: "80s90s", popular: true, videoId: "_S6Tg4XmslQ" },
+                { title: "Love Will Tear Us Apart", artist: "Joy Division", category: "80s90s", popular: true, videoId: "42Nij5mkhV4" },
+                { title: "Against All Odds", artist: "Phil Collins", category: "80s90s", popular: true, videoId: "-C-WPCQtT8w" },
+                { title: "Billie Jean", artist: "Michael Jackson", category: "80s90s", popular: true, videoId: "KoCzgwdh3bU" },
+                { title: "Take On Me", artist: "a-ha", category: "80s90s", popular: true, videoId: "IK8er6b363U" },
+                { title: "Like a Prayer", artist: "Madonna", category: "80s90s", popular: true, videoId: "nFKDDce4WV0" },
+                { title: "Sweet Child o' Mine", artist: "Guns N' Roses", category: "80s90s", popular: true, videoId: "TBxAAOOJzL8" },
+                { title: "Total Eclipse of the Heart", artist: "Bonnie Tyler", category: "80s90s", popular: true, videoId: "pnJRZU4oAi8" },
+                { title: "Eyes Without A Face", artist: "Billy Idol", category: "80s90s", popular: false, videoId: "PT-d7X6AHUU" },
+                { title: "Save A Prayer", artist: "Duran Duran", category: "80s90s", popular: false, videoId: "ECUG5z06c80" },
+                { title: "Something's Gotten Hold Of My Heart", artist: "Marc Almond & Gene Pitney", category: "80s90s", popular: false, videoId: "VY-af4RDx_Q" },
+                { title: "Enjoy The Silence", artist: "Depeche Mode", category: "80s90s", popular: true, videoId: "i3xRfb9ea-g" },
+                { title: "I Want It That Way", artist: "Backstreet Boys", category: "80s90s", popular: true, videoId: "Y1J1nCDX7VM" },
+                { title: "Fernando", artist: "ABBA", category: "80s90s", popular: false, videoId: "mHFIRslUMfA" },
+                { title: "L'italiano (Lasciatemi cantare)", artist: "Toto Cutugno", category: "80s90s", popular: false, videoId: "Ejp1BCheRtI" },
+                { title: "Insieme 1992", artist: "Toto Cutugno", category: "80s90s", popular: false, videoId: "7fyzteU9nJI" },
+                { title: "Don't You (Forget About Me)", artist: "Simple Minds", category: "80s90s", popular: true, videoId: "749wcMRO4P0" },
+                { title: "Karma Chameleon", artist: "Culture Club", category: "80s90s", popular: true, videoId: "c6GV-BkCPes" },
+                { title: "Pictures Of You", artist: "The Cure", category: "80s90s", popular: false, videoId: "3bDf8LWOaTk" },
+                { title: "Big In Japan", artist: "Alphaville", category: "80s90s", popular: true, videoId: "_qFfGbKFclM" },
+                { title: "Breakfast At Tiffany's", artist: "Deep Blue Something", category: "80s90s", popular: false, videoId: "S5Cz-UCVhwk" },
+                { title: "J'ai demandé à la Lune", artist: "Indochine", category: "80s90s", popular: true, videoId: "NmmZi1Vcz8k" },
+                { title: "Et si tu n'existais pas", artist: "Joe Dassin", category: "80s90s", popular: true, videoId: "skVm_jfQPNo" },
+                { title: "Where Are You Now", artist: "Nazareth", category: "80s90s", popular: false, videoId: "cc6zGllaPx4" },
+                { title: "You and I", artist: "Kenny Rogers", category: "80s90s", popular: false, videoId: "LI6poqEM_9M" },
+                { title: "She's Gone", artist: "Steelheart", category: "80s90s", popular: false, videoId: "PH4H5UlI4QM" },
 
-            return combined.slice(0, 240).map((item, index) => {
+                // Pop & Rock
+                { title: "Time Is Running Out", artist: "Muse", category: "poprock", popular: true, videoId: "XmJeo1HsDo4" },
+                { title: "Uprising (Instrumental)", artist: "Muse", category: "poprock", popular: true, videoId: "0AWSxPu3Dyw" },
+                { title: "Running Up That Hill", artist: "Placebo", category: "poprock", popular: false, videoId: "2B1016LriYo" },
+                { title: "Heaven Knows", artist: "Skate Avenue PH", category: "poprock", popular: false, videoId: "xUAFW1hT69Q" },
+                { title: "Rolling in the Deep", artist: "Adele", category: "poprock", popular: true, videoId: "lgm4izk7qag" },
+                { title: "When We Were Young", artist: "Adele", category: "poprock", popular: false, videoId: "mj1ADaIGot4" },
+                { title: "Viva La Vida", artist: "Coldplay", category: "poprock", popular: true, videoId: "4DoNSYU4GmI" },
+                { title: "Die With A Smile", artist: "Lady Gaga & Bruno Mars", category: "poprock", popular: true, videoId: "1--pwdu-eJE" },
+                { title: "Talking To The Moon", artist: "Bruno Mars", category: "poprock", popular: false, videoId: "Kq8zlXS2bUg" },
+                { title: "Dream On", artist: "Aerosmith", category: "poprock", popular: false, videoId: "x9Sy1jtmB7w" },
+                { title: "The Light Will Stay On", artist: "The Walkabouts", category: "poprock", popular: false, videoId: "1FJAFGo9xRE" },
+                { title: "Zombie", artist: "The Cranberries", category: "poprock", popular: true, videoId: "e7yd3oDG0Yg" },
+                { title: "Every Breath You Take", artist: "The Police", category: "poprock", popular: true, videoId: "pEZEyVbAxyE" },
+                { title: "Losing My Religion", artist: "R.E.M.", category: "poprock", popular: true, videoId: "zMRULhgHBcE" },
+                { title: "The Best", artist: "Tina Turner", category: "poprock", popular: true, videoId: "CxvC_TrfgNE" },
+                { title: "Creep", artist: "Radiohead", category: "poprock", popular: true, videoId: "ZFg3XnyILPk" },
+                { title: "Dancing On My Own", artist: "Calum Scott", category: "poprock", popular: true, videoId: "wmN_JrC0ObA" },
+                { title: "Thank You", artist: "Dido", category: "poprock", popular: false, videoId: "vg79oI8qrmg" },
+                { title: "I Kissed A Girl (Jazz Style)", artist: "Katy Perry", category: "poprock", popular: false, videoId: "kOJbYD6Nea0" }
+            ];
+
+            return seedSongs.map((item, index) => {
                 const searchQuery = `${item.title} ${item.artist} karaoke`;
                 return {
                     id: index + 1,
@@ -846,23 +739,20 @@
 
         const DEFAULT_SONGS = buildCatalog();
 
-        // Détection du protocole local file:// (qui déclenche l'Erreur 153 sur YouTube)
         const IS_FILE_PROTOCOL = window.location.protocol === 'file:';
-        let directYouTubeMode = true; // Par défaut ouvert à la lecture directe YouTube publique
+        let directYouTubeMode = true;
 
-        // État global de l'application
+        let customSongsList = [];
         let songsCatalog = [...DEFAULT_SONGS];
         let currentCategory = 'all';
         let localFilterText = '';
         let queue = [];
         let topbarHideTimer = null;
 
-        // Variables de l'API officielle YouTube IFrame Player
         let ytPlayer = null;
         let isYtApiReady = false;
         let pendingVideoToPlay = null;
 
-        // Références DOM principales
         const fileProtocolBanner = document.getElementById('file-protocol-banner');
         const directYoutubeToggle = document.getElementById('direct-youtube-toggle');
         const directYoutubeKnob = document.getElementById('direct-youtube-knob');
@@ -873,7 +763,6 @@
         const searchHintCount = document.getElementById('search-hint-count');
         const searchForm = document.getElementById('search-form');
         const searchInput = document.getElementById('search-input');
-        const searchBtnLabel = document.getElementById('search-btn-label');
         const directYtSearchBtn = document.getElementById('direct-yt-search-btn');
         const clearSearchBtn = document.getElementById('clear-search-btn');
         const categoryFiltersContainer = document.getElementById('category-filters');
@@ -883,12 +772,10 @@
         const emptyLocalState = document.getElementById('empty-local-state');
         const fallbackYoutubeBtn = document.getElementById('fallback-youtube-btn');
 
-        // Références DOM Import / Export / Réinitialisation
         const exportJsonBtn = document.getElementById('export-json-btn');
         const importJsonInput = document.getElementById('import-json-input');
         const resetDataBtn = document.getElementById('reset-data-btn');
 
-        // Références DOM File d'attente
         const manualQueueForm = document.getElementById('manual-queue-form');
         const singerNameInput = document.getElementById('singer-name-input');
         const manualSongInput = document.getElementById('manual-song-input');
@@ -899,7 +786,6 @@
         const playNextQueueBtn = document.getElementById('play-next-queue-btn');
         const playNextLabel = document.getElementById('play-next-label');
 
-        // Références DOM Lecteur Plein Écran
         const fullscreenPlayer = document.getElementById('fullscreen-player');
         const playerTopbar = document.getElementById('player-topbar');
         const playerSongTitle = document.getElementById('player-song-title');
@@ -912,16 +798,12 @@
         const playerErrorYtBtn = document.getElementById('player-error-yt-btn');
         const playerErrorCloseBtn = document.getElementById('player-error-close-btn');
 
-        // Références DOM Modal Ajout Lien YouTube
         const addLinkModal = document.getElementById('add-link-modal');
         const openAddModalBtn = document.getElementById('open-add-modal-btn');
         const closeAddModalBtn = document.getElementById('close-add-modal-btn');
         const cancelAddModalBtn = document.getElementById('cancel-add-modal-btn');
         const addLinkForm = document.getElementById('add-link-form');
 
-        /**
-         * Chargement asynchrone de l'API officielle YouTube IFrame Player API
-         */
         function loadYouTubeIframeAPI() {
             if (window.YT && window.YT.Player) {
                 isYtApiReady = true;
@@ -942,9 +824,6 @@
             }
         };
 
-        /**
-         * Met à jour l'état visuel du mode ouverture directe YouTube
-         */
         function updateDirectModeUI() {
             if (directYoutubeToggle && directYoutubeKnob) {
                 directYoutubeToggle.setAttribute('aria-checked', String(directYouTubeMode));
@@ -964,9 +843,6 @@
             quickModeLabel.textContent = directYouTubeMode ? 'YouTube direct : ON' : 'Lecteur plein écran';
         }
 
-        /**
-         * Initialise ou pilote le lecteur YT.Player officiel avec origin et referrerpolicy strict-origin-when-cross-origin
-         */
         function initOrLoadYTPlayer(videoId, title, subtitle) {
             const safeOrigin = (window.location.origin && window.location.origin !== 'null')
                 ? window.location.origin
@@ -1023,9 +899,6 @@
             }
         }
 
-        /**
-         * Extrait proprement un videoId YouTube (11 caractères) depuis n'importe quel format d'URL
-         */
         function extractYouTubeVideoId(urlOrId) {
             if (!urlOrId) return null;
             const trimmed = urlOrId.trim();
@@ -1037,9 +910,6 @@
             return match ? match[1] : null;
         }
 
-        /**
-         * Ouvre une recherche publique YouTube avec le mot-clé "karaoke"
-         */
         function openPublicYouTubeSearch(rawQuery) {
             const clean = (rawQuery || '').trim();
             const queryWithKaraoke = clean
@@ -1050,9 +920,6 @@
             window.open(url, '_blank', 'noopener,noreferrer');
         }
 
-        /**
-         * Affiche une notification toast temporaire
-         */
         let toastTimeout;
         function showToast(message) {
             const toast = document.getElementById('toast');
@@ -1074,10 +941,6 @@
             return div.innerHTML;
         }
 
-        /**
-         * Lance une vidéo YouTube valide dans le lecteur plein écran (z-index: 9999)
-         * ou directement dans un nouvel onglet YouTube si le mode ouverture directe est activé
-         */
         function playVideoFullscreen(videoId, title, subtitle = 'PBC Karaoké') {
             if (!videoId) return;
 
@@ -1118,9 +981,7 @@
 
         function closeFullscreenPlayer() {
             if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
-                try {
-                    ytPlayer.stopVideo();
-                } catch (e) {}
+                try { ytPlayer.stopVideo(); } catch (e) {}
             }
             playerErrorFallback.classList.add('hidden');
             fullscreenPlayer.classList.add('hidden');
@@ -1147,12 +1008,6 @@
         fullscreenPlayer.addEventListener('mousemove', revealPlayerTopbar);
         fullscreenPlayer.addEventListener('touchstart', revealPlayerTopbar, { passive: true });
 
-        /**
-         * Recherche et lancement depuis la barre principale :
-         * - Si lien ou ID YouTube : lance immédiatement
-         * - Si correspondance exacte dans le catalogue : lance la vidéo
-         * - Sinon : ouvre la recherche publique YouTube ("... karaoke") en un clic
-         */
         function handleSearchLaunch(rawQuery) {
             const cleanQuery = (rawQuery || '').trim();
             if (!cleanQuery) {
@@ -1187,7 +1042,7 @@
         }
 
         function updateHeaderCounts() {
-            headerCatalogBadge.textContent = `${songsCatalog.length} titres publics`;
+            headerCatalogBadge.textContent = `${songsCatalog.length} titres`;
             searchHintCount.textContent = String(songsCatalog.length);
         }
 
@@ -1250,9 +1105,8 @@
             if (filtered.length === 0) {
                 emptyLocalState.classList.remove('hidden');
                 return;
-            } else {
-                emptyLocalState.classList.add('hidden');
             }
+            emptyLocalState.classList.add('hidden');
 
             filtered.forEach(song => {
                 const thumbUrl = `https://i.ytimg.com/vi/${encodeURIComponent(song.videoId)}/hqdefault.jpg`;
@@ -1261,7 +1115,6 @@
                 card.className = 'group flex flex-col justify-between rounded-2xl bg-[#141418] hover:bg-[#1B1B20] border border-white/10 hover:border-[#F26500]/60 overflow-hidden transition-all duration-200 shadow-md hover:shadow-xl hover:shadow-[#F26500]/10 animate-fade-in';
 
                 card.innerHTML = `
-                    <!-- Vignette vidéo YouTube -->
                     <div class="relative aspect-video w-full bg-[#0B0B0D] overflow-hidden cursor-pointer" data-action="thumb-play">
                         <img
                             src="${thumbUrl}"
@@ -1271,18 +1124,13 @@
                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         >
                         <div class="absolute inset-0 bg-gradient-to-t from-[#141418] via-black/25 to-transparent"></div>
-
-                        <!-- Badge thématique -->
                         <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-black/80 text-[#E5D922] border border-[#A49B08]/50">
                             ${escapeHtml(song.categoryLabel)}
                         </span>
-
                         ${song.popular ? `
                         <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-extrabold bg-[#F26500] text-white shadow">
                             🔥 Top
                         </span>` : ''}
-
-                        <!-- Bouton lecture central -->
                         <div class="absolute inset-0 flex items-center justify-center opacity-90 group-hover:opacity-100 transition">
                             <div class="w-12 h-12 rounded-full bg-[#F26500] group-hover:bg-[#FF7A14] group-hover:scale-110 text-white flex items-center justify-center shadow-lg shadow-[#F26500]/40 transition-all">
                                 <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24">
@@ -1292,7 +1140,6 @@
                         </div>
                     </div>
 
-                    <!-- Contenu et boutons d'action -->
                     <div class="p-4 flex-1 flex flex-col justify-between">
                         <div>
                             <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-[#FF7A14] transition line-clamp-1">
@@ -1350,33 +1197,31 @@
             });
         }
 
-        /**
-         * Persistance dans localStorage
-         */
+        function rebuildFullCatalog() {
+            songsCatalog = [...customSongsList, ...DEFAULT_SONGS];
+        }
+
         function loadCustomSongs() {
             try {
                 const saved = localStorage.getItem('pbc_karaoke_custom_v1');
                 if (saved) {
-                    const customSongs = JSON.parse(saved);
-                    if (Array.isArray(customSongs)) {
-                        songsCatalog = [...customSongs, ...DEFAULT_SONGS];
-                        return;
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        customSongsList = parsed.filter(s => s && s.videoId && s.title);
                     }
                 }
-            } catch (e) {}
-            songsCatalog = [...DEFAULT_SONGS];
+            } catch (e) {
+                customSongsList = [];
+            }
+            rebuildFullCatalog();
         }
 
         function saveCustomSong(songObj) {
+            customSongsList.unshift(songObj);
             try {
-                const saved = localStorage.getItem('pbc_karaoke_custom_v1');
-                const customSongs = saved ? JSON.parse(saved) : [];
-                customSongs.unshift(songObj);
-                localStorage.setItem('pbc_karaoke_custom_v1', JSON.stringify(customSongs));
-                songsCatalog = [...customSongs, ...DEFAULT_SONGS];
-            } catch (e) {
-                songsCatalog.unshift(songObj);
-            }
+                localStorage.setItem('pbc_karaoke_custom_v1', JSON.stringify(customSongsList));
+            } catch (e) {}
+            rebuildFullCatalog();
         }
 
         function loadQueue() {
@@ -1507,13 +1352,12 @@
             });
         }
 
-        // --- Export / Import JSON & Réinitialisation ---
         exportJsonBtn.addEventListener('click', () => {
             try {
                 const payload = {
                     club: 'Périgueux Basket Club (PBC)',
                     exportedAt: new Date().toISOString(),
-                    catalog: songsCatalog,
+                    customSongs: customSongsList,
                     queue: queue
                 };
                 const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1536,10 +1380,16 @@
             reader.onload = () => {
                 try {
                     const data = JSON.parse(String(reader.result || '{}'));
-                    if (Array.isArray(data.catalog) && data.catalog.length > 0) {
-                        const customOnly = data.catalog.filter(s => s && s.videoId);
-                        localStorage.setItem('pbc_karaoke_custom_v1', JSON.stringify(customOnly));
-                        songsCatalog = customOnly;
+                    const incoming = Array.isArray(data.customSongs)
+                        ? data.customSongs
+                        : (Array.isArray(data.catalog) ? data.catalog : null);
+
+                    if (incoming) {
+                        customSongsList = incoming.filter(s => s && s.videoId && s.title);
+                        try {
+                            localStorage.setItem('pbc_karaoke_custom_v1', JSON.stringify(customSongsList));
+                        } catch (err) {}
+                        rebuildFullCatalog();
                     }
                     if (Array.isArray(data.queue)) {
                         queue = data.queue;
@@ -1558,11 +1408,13 @@
         });
 
         resetDataBtn.addEventListener('click', () => {
+            if (!confirm("Réinitialiser les ajouts personnalisés et vider la file d'attente ?")) return;
             try {
                 localStorage.removeItem('pbc_karaoke_custom_v1');
                 localStorage.removeItem('pbc_karaoke_queue_v1');
             } catch (e) {}
-            songsCatalog = [...DEFAULT_SONGS];
+            customSongsList = [];
+            rebuildFullCatalog();
             queue = [];
             currentCategory = 'all';
             localFilterText = '';
@@ -1571,10 +1423,9 @@
             renderCategories();
             renderSongs();
             renderQueue();
-            showToast("Catalogue PBC (240 titres) et file réinitialisés !");
+            showToast("Catalogue PBC et file réinitialisés !");
         });
 
-        // --- Écouteurs d'événements ---
         searchForm.addEventListener('submit', (e) => {
             e.preventDefault();
             handleSearchLaunch(searchInput.value);
@@ -1697,13 +1548,13 @@
         playNextQueueBtn.addEventListener('click', playNextInQueue);
 
         clearQueueBtn.addEventListener('click', () => {
+            if (queue.length === 0 || !confirm("Vider toute la file d'attente ?")) return;
             queue = [];
             saveQueue();
             renderQueue();
             showToast("File d'attente vidée");
         });
 
-        // Initialisation au chargement de la page
         window.addEventListener('DOMContentLoaded', () => {
             if (IS_FILE_PROTOCOL && fileProtocolBanner) {
                 fileProtocolBanner.classList.remove('hidden');
@@ -1720,4 +1571,3 @@
     </script>
 </body>
 </html>
-                    <p class="text-sm text-slate-300 max-w
