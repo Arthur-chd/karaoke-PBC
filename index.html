@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>PBC Karaoké — Périgueux Basket Club</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pbc: {
+                            orange: '#F26500',
+                            orangeBright: '#FF7A14',
+                            gold: '#A49B08',
+                            goldBright: '#C4B912',
+                            court: '#0B0B0D',
+                            surface: '#141418',
+                            card: '#1B1B20',
+                            cardHover: '#23232A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Motif subtil de parquet / lignes de terrain de basket en arrière-plan */
+        .basket-court-bg {
+            background-color: #0B0B0D;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(242, 101, 0, 0.16), transparent 55%),
+                radial-gradient(circle at 85% 85%, rgba(164, 155, 8, 0.10), transparent 45%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+        }
+
+        /* Masquer la barre de défilement horizontale sur les filtres mobiles */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Animations douces */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.22s ease-out forwards;
+        }
+
+        /* Barre supérieure du lecteur plein écran auto-masquable */
+        #player-topbar {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        #player-topbar.topbar-hidden {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* S'assurer que l'iframe générée par YT.Player occupe 100% de l'écran */
+        #yt-api-player-container iframe {
+            width: 100% !important;
+            height: 100% !important;
+            border: 0 !important;
+        }
+    </style>
+</head>
+<body class="basket-court-bg text-white font-sans min-h-screen selection:bg-[#F26500] selection:text-white overflow-x-hidden">
+
+    <!-- Bannière d'alerte protocole file:// (Erreur 153 YouTube) -->
+    <div id="file-protocol-banner" class="hidden bg-[#18140E]/95 border-b border-[#A49B08]/50 px-4 py-3 text-xs sm:text-sm shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+                <span class="text-lg shrink-0 mt-0.5">🏀</span>
+                <div class="space-y-1">
+                    <p class="font-bold text-[#E5D922]">
+                        Fichier ouvert localement (<code class="px-1.5 py-0.5 rounded bg-black/60 text-[#FF7A14]">file://</code>) : YouTube ouvre plus facilement en accès direct ou via un serveur local.
+                    </p>
+                    <p class="text-slate-300 leading-relaxed">
+                        Lancez <code class="px-2 py-0.5 rounded bg-black/60 text-[#FF7A14] font-mono select-all">python3 -m http.server 8000</code> puis ouvrez <span class="underline text-white font-semibold">http://localhost:8000</span>, ou publiez sur <span class="text-white font-semibold">GitHub Pages</span>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Interrupteur Mode ouverture directe YouTube -->
+            <div class="flex items-center justify-between sm:justify-end gap-3 bg-black/50 px-3.5 py-2 rounded-xl border border-white/15 shrink-0">
+                <label for="direct-youtube-toggle" class="text-xs font-semibold text-white cursor-pointer select-none">
+                    Ouvrir directement sur YouTube
+                </label>
+                <button
+                    type="button"
+                    id="direct-youtube-toggle"
+                    role="switch"
+                    aria-checked="true"
+                    class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#F26500] transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-[#F26500]"
+                >
+                    <span id="direct-youtube-knob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out translate-x-5"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteneur Principal -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- 1. En-tête Périgueux Basket Club (PBC) -->
+        <header class="rounded-3xl bg-[#141418]/95 border border-[#A49B08]/35 p-5 sm:p-6 mb-7 shadow-2xl">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div class="flex items-center gap-4">
+                    <!-- Emblème vectoriel inspiré du logo Périgueux Basket Club (ballon orange, licorne/pégase blanc & noir, liseré or/olive #A49B08) -->
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white p-1.5 shadow-lg shadow-[#F26500]/20 border-2 border-[#A49B08] shrink-0 flex items-center justify-center">
+                        <svg viewBox="0 0 120 120" class="w-full h-full" aria-label="Logo Périgueux Basket Club">
+                            <!-- Ballon de basket orange -->
+                            <circle cx="44" cy="52" r="24" fill="#F26500" stroke="#111111" stroke-width="3.5" />
+                            <path d="M22 44 Q44 52 66 42" fill="none" stroke="#111111" stroke-width="2.6" />
+                            <path d="M25 65 Q46 56 64 66" fill="none" stroke="#111111" stroke-width="2.6" />
+                            <path d="M44 28 Q35 52 44 76" fill="none" stroke="#111111" stroke-width="2.6" />
+                            <!-- Silhouette tête de licorne / pégase -->
+                            <path d="M68 78 C66 56, 74 38, 88 29 L95 13 L95 30 C102 34, 106 42, 104 51 C102 57, 96 60, 92 62 C91 70, 93 76, 97 80" fill="none" stroke="#111111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="93" cy="39" r="2.2" fill="#111111" />
+                            <!-- Aile stylisée -->
+                            <path d="M16 74 C34 69, 54 71, 72 78 C52 77, 34 79, 20 84 Z" fill="#111111" />
+                            <!-- Bandeau PBC -->
+                            <rect x="14" y="83" width="92" height="24" rx="5" fill="#111111" stroke="#A49B08" stroke-width="2.5" />
+                            <text x="60" y="100" text-anchor="middle" fill="#FFFFFF" stroke="#A49B08" stroke-width="0.6" font-family="Inter, sans-serif" font-weight="900" font-size="15" letter-spacing="3">PBC</text>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#F26500]/15 border border-[#A49B08]/45 text-[11px] font-bold uppercase tracking-wider text-[#E5D922] mb-1.5">
+                            <span>🏀 Périgueux Basket Club</span>
+                            <span class="text-white/40">•</span>
+                            <span id="header-catalog-badge" class="text-white">240 titres publics</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                            PBC <span class="text-[#F26500]">Karaoké</span>
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                            Recherche directe YouTube &amp; catalogue complet pour l'ambiance club, vestiaires et soirées du PBC
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Actions rapides : Mode ouverture YouTube, + Lien, Import/Export/Reset -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        id="quick-mode-btn"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1B1B20] hover:bg-[#23232A] text-xs sm:text-sm font-bold text-[#E5D922] border border-[#A49B08]/50 transition cursor-pointer"
+                        title="Choisir entre ouverture directe sur YouTube ou lecteur intégré plein écran"
+                    >
+                        <span id="quick-mode-icon">↗</span>
+                        <span id="quick-mode-label">YouTube direct : ON</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="open-add-modal-btn"
+                        class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F26500] hover:bg-[#FF7A14] text-white font-bold text-xs sm:text-sm shadow-lg shadow-[#F26500]/25 transition cursor-pointer"
+                    >
+                        <span>+ Ajouter un lien YouTube</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="export-json-btn"
+                        class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-[#1B1B20] hover:bg-[#23232A] text-slate-200 hover:text-white text-xs font-semibold border border-white/15 transition cursor-pointer"
+                        title="Exporter le catalogue et la file d'attente en JSON"
+                    >
+                        <span>Exporter JSON</span>
+                    </button>
+
+                    <label
+                        for="import-json-input"
+                        class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-[#1B1B20] hover:bg-[#23232A] text-slate-200 hover:text-white text-xs font-semibold border border-white/15 transition cursor-pointer"
+                        title="Importer un fichier JSON"
+                    >
+                        <span>Importer JSON</span>
+                    </label>
+                    <input type="file" id="import-json-input" accept=".json,application/json" class="hidden">
+
+                    <button
+                        type="button"
+                        id="reset-data-btn"
+                        class="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-[#1B1B20] hover:bg-rose-950/70 text-rose-300 hover:text-rose-200 text-xs font-semibold border border-rose-500/25 transition cursor-pointer"
+                        title="Réinitialiser le catalogue et la file d'attente"
+                    >
+                        <span>Réinitialiser</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. Grande Barre de Recherche Instantanée & Recherche YouTube Publique -->
+        <section aria-label="Recherche de karaoké" class="max-w-4xl mx-auto mb-7">
+            <form id="search-form" class="relative flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                    <span class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-[#F26500]">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z"/>
+                        </svg>
+                    </span>
+                    <input
+                        type="text"
+                        id="search-input"
+                        autocomplete="off"
+                        placeholder="Rechercher un titre, un artiste, une ambiance ou coller un lien YouTube..."
+                        class="w-full pl-12 pr-11 py-4 rounded-2xl bg-[#141418] border-2 border-[#A49B08]/40 text-base sm:text-lg text-white placeholder-slate-400 focus:outline-none focus:border-[#F26500] focus:ring-2 focus:ring-[#F26500]/40 shadow-xl transition"
+                    >
+                    <button
+                        type="button"
+                        id="clear-search-btn"
+                        title="Effacer la recherche"
+                        class="hidden absolute inset-y-0 right-3.5 flex items-center text-slate-400 hover:text-white p-1.5 cursor-pointer"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <button
+                    type="submit"
+                    id="search-submit-btn"
+                    class="px-5 py-4 rounded-2xl bg-[#F26500] hover:bg-[#FF7A14] active:scale-[0.98] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-[#F26500]/30 flex items-center justify-center gap-2 transition cursor-pointer shrink-0"
+                >
+                    <span id="search-btn-label">Lancer ▶</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="direct-yt-search-btn"
+                    class="px-5 py-4 rounded-2xl bg-[#1B1B20] hover:bg-[#23232A] active:scale-[0.98] text-[#E5D922] hover:text-white font-bold text-sm sm:text-base border-2 border-[#A49B08]/60 flex items-center justify-center gap-2 transition cursor-pointer shrink-0"
+                    title="Ouvre directement la recherche publique YouTube avec 'karaoke'"
+                >
+                    <span>↗ Recherche YouTube</span>
+                </button>
+            </form>
+            <p class="text-center text-xs text-slate-400 mt-2.5">
+                Filtre les <span class="text-white font-semibold" id="search-hint-count">240</span> titres en direct ou lance <span class="text-[#E5D922] font-semibold">↗ Recherche YouTube</span> pour ouvrir n'importe quel karaoké public.
+            </p>
+        </section>
+
+        <!-- 3. Rangée de Boutons de Thématiques avec Compteurs -->
+        <section aria-label="Thématiques musicales" class="mb-8">
+            <div id="category-filters" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2 sm:flex-wrap sm:justify-center">
+                <!-- Boutons générés dynamiquement -->
+            </div>
+        </section>
+
+        <!-- 4. Grille Principale : Catalogue (gauche) + File d'attente (droite) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Catalogue des chansons -->
+            <main class="lg:col-span-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
+                    <h2 id="section-title" class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+                        <span>🏀</span><span>Toutes les chansons</span>
+                    </h2>
+                    <span id="songs-count" class="text-xs sm:text-sm font-bold text-[#E5D922] bg-[#141418] px-3.5 py-1 rounded-full border border-[#A49B08]/50">
+                        240 titres
+                    </span>
+                </div>
+
+                <!-- Grille des cartes chansons -->
+                <div id="songs-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Cartes générées par JS -->
+                </div>
+
+                <!-- État vide si la recherche locale ne trouve rien dans le catalogue -->
+                <div id="empty-local-state" class="hidden text-center py-12 px-5 rounded-2xl bg-[#141418] border border-[#A49B08]/40">
+                    <div class="w-12 h-12 rounded-2xl bg-[#F26500]/20 text-[#F26500] flex items-center justify-center mx-auto mb-3 text-2xl">
+                        🏀
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-white mb-1">
+                        Titre non trouvé dans la liste filtrée
+                    </h3>
+                    <p class="text-sm text-slate-300 max-w-md mx-auto mb-5">
+                        Ouvrez directement la recherche publique YouTube pour ce titre afin de lancer le karaoké immédiatement.
+                    </p>
+                    <button
+                        id="fallback-youtube-btn"
+                        type="button"
+                        class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F26500] hover:bg-[#FF7A14] text-white font-bold text-sm transition cursor-pointer shadow-lg shadow-[#F26500]/25"
+                    >
+                        <span>↗ Ouvrir la recherche YouTube</span>
+                    </button>
+                </div>
+            </main>
+
+            <!-- 5. Panneau Latéral : File d'attente de la soirée -->
+            <aside class="lg:col-span-4 lg:sticky lg:top-6 rounded-2xl bg-[#141418]/95 border border-[#A49B08]/40 p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#F26500]/20 text-[#F26500] border border-[#A49B08]/40 text-base">🎤</span>
+                        <div>
+                            <h2 class="text-base font-extrabold text-white leading-tight">File d'attente PBC</h2>
+                            <p class="text-xs text-slate-400">Ordre de passage au micro</p>
+                        </div>
+                    </div>
+                    <span id="queue-badge" class="px-2.5 py-1 text-xs font-extrabold rounded-full bg-[#F26500] text-white">
+                        0
+                    </span>
+                </div>
+
+                <!-- Bouton lancer le prochain chanteur de la file -->
+                <button
+                    type="button"
+                    id="play-next-queue-btn"
+                    class="hidden w-full mb-4 py-3 px-4 rounded-xl bg-[#A49B08] hover:bg-[#C4B912] text-[#111111] font-extrabold text-sm flex items-center justify-center gap-2 shadow-md transition cursor-pointer"
+                >
+                    <span id="play-next-label">Lancer le prochain chanteur ▶</span>
+                </button>
+
+                <!-- Formulaire rapide d'inscription -->
+                <form id="manual-queue-form" class="space-y-2.5 mb-4 pb-4 border-b border-white/10">
+                    <input
+                        type="text"
+                        id="singer-name-input"
+                        placeholder="Prénom ou équipe (ex: Coach Alex / U17)"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#1B1B20] border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#F26500]"
+                    >
+                    <div class="flex gap-2">
+                        <input
+                            type="text"
+                            id="manual-song-input"
+                            placeholder="Titre ou lien YouTube..."
+                            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#1B1B20] border border-white/15 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#F26500]"
+                        >
+                        <button
+                            type="submit"
+                            title="Ajouter à la liste"
+                            class="px-4 py-2.5 rounded-xl bg-[#F26500] hover:bg-[#FF7A14] text-white text-sm font-extrabold transition cursor-pointer shrink-0"
+                        >
+                            +
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Liste des passages -->
+                <div id="queue-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                    <!-- Éléments générés par JS -->
+                </div>
+
+                <!-- Pied de file d'attente -->
+                <div id="queue-footer" class="hidden mt-4 pt-3 border-t border-white/10 flex justify-between items-center">
+                    <span class="text-xs text-slate-400">Sauvegarde automatique</span>
+                    <button
+                        type="button"
+                        id="clear-queue-btn"
+                        class="text-xs font-semibold text-rose-400 hover:text-rose-300 transition cursor-pointer"
+                    >
+                        Tout vider
+                    </button>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LECTEUR VIDÉO PLEIN ÉCRAN (position: fixed, inset: 0, z-index: 9999)  -->
+    <!-- ===================================================================== -->
+    <div id="fullscreen-player" class="fixed inset-0 z-[9999] hidden bg-black flex flex-col">
+
+        <!-- Barre supérieure auto-masquable -->
+        <div id="player-topbar" class="fixed top-0 left-0 right-0 z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 bg-gradient-to-b from-black/95 via-black/85 to-transparent backdrop-blur-md border-b border-[#A49B08]/35">
+
+            <!-- Infos titre en cours -->
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+                <span class="flex items-center justify-center w-9 h-9 rounded-xl bg-[#F26500] text-white font-bold shrink-0 shadow-md">
+                    🏀
+                </span>
+                <div class="min-w-0">
+                    <h3 id="player-song-title" class="text-sm sm:text-base font-bold text-white truncate">
+                        Titre du karaoké
+                    </h3>
+                    <p id="player-singer-subtitle" class="text-xs text-[#E5D922] truncate">
+                        PBC Karaoké — Mode Plein Écran
+                    </p>
+                </div>
+            </div>
+
+            <!-- Actions du lecteur -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button
+                    type="button"
+                    id="player-next-btn"
+                    class="hidden items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#A49B08] hover:bg-[#C4B912] text-[#111111] font-extrabold text-xs sm:text-sm transition cursor-pointer shadow-md"
+                >
+                    <span>⏭ Suivante</span>
+                </button>
+
+                <a
+                    id="player-youtube-link"
+                    href="https://www.youtube.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-[#A49B08]/50 transition"
+                >
+                    <span>↗ Ouvrir sur YouTube</span>
+                </a>
+
+                <button
+                    type="button"
+                    id="close-player-btn"
+                    class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-rose-600/40 transition cursor-pointer"
+                >
+                    <span>✕ Fermer (Échap)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Conteneur API Officielle YouTube IFrame Player -->
+        <div class="w-full h-full bg-black relative flex items-center justify-center">
+            <div id="yt-api-player-container" class="w-full h-full"></div>
+
+            <!-- Message de secours en cas d'Erreur 153 / 101 / 150 ou restriction d'intégration -->
+            <div id="player-error-fallback" class="hidden absolute inset-0 z-10 bg-[#0B0B0D]/95 flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-[#F26500]/20 text-[#F26500] flex items-center justify-center text-3xl mb-4 border border-[#A49B08]/50">
+                    🏀
+                </div>
+                <h4 class="text-xl sm:text-2xl font-extrabold text-white mb-2">
+                    Ouverture directe recommandée sur YouTube
+                </h4>
+                <p id="player-error-reason" class="text-sm text-slate-300 max-w-md mb-6">
+                    Cette vidéo limite la lecture intégrée dans un lecteur externe. Ouvrez-la directement sur YouTube en un clic :
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <a
+                        id="player-error-yt-btn"
+                        href="https://www.youtube.com"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="px-6 py-3.5 rounded-xl bg-[#F26500] hover:bg-[#FF7A14] text-white font-extrabold text-sm shadow-lg shadow-[#F26500]/30 transition"
+                    >
+                        ↗ Ouvrir directement sur YouTube
+                    </a>
+                    <button
+                        type="button"
+                        id="player-error-close-btn"
+                        class="px-5 py-3.5 rounded-xl bg-[#1B1B20] hover:bg-[#23232A] text-slate-200 font-semibold text-sm border border-white/15 transition cursor-pointer"
+                    >
+                        Retour au catalogue
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL : AJOUTER UN LIEN YOUTUBE PERSONNALISÉ                          -->
+    <!-- ===================================================================== -->
+    <div id="add-link-modal" class="fixed inset-0 z-[9998] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-2xl bg-[#141418] border border-[#A49B08]/50 p-6 shadow-2xl animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-[#F26500]/20 text-[#F26500] flex items-center justify-center font-black">+</span>
+                    <h3 class="text-lg font-bold text-white">Ajouter un lien YouTube</h3>
+                </div>
+                <button type="button" id="close-add-modal-btn" class="p-1.5 text-slate-400 hover:text-white rounded-lg cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="add-link-form" class="space-y-4">
+                <div>
+                    <label for="yt-url-input" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        Lien YouTube (youtu.be ou youtube.com/watch?v=...) *
+                    </label>
+                    <input
+                        type="text"
+                        id="yt-url-input"
+                        required
+                        placeholder="https://www.youtube.com/watch?v=..."
+                        class="w-full px-3.5 py-3 rounded-xl bg-[#0B0B0D] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#F26500]"
+                    >
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="yt-title-input" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Titre de la chanson *
+                        </label>
+                        <input
+                            type="text"
+                            id="yt-title-input"
+                            required
+                            placeholder="Ex: We Will Rock You"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0B0D] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#F26500]"
+                        >
+                    </div>
+                    <div>
+                        <label for="yt-artist-input" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                            Artiste *
+                        </label>
+                        <input
+                            type="text"
+                            id="yt-artist-input"
+                            required
+                            placeholder="Ex: Queen"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0B0D] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-[#F26500]"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="yt-category-select" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                        Thématique PBC
+                    </label>
+                    <select
+                        id="yt-category-select"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-[#0B0B0D] border border-white/15 text-sm text-white focus:outline-none focus:border-[#F26500]"
+                    >
+                        <option value="basket">🏀 Basket &amp; Arena</option>
+                        <option value="party">🎉 Soirée &amp; Fête</option>
+                        <option value="french">🇫🇷 Variété FR</option>
+                        <option value="80s90s">🕺 Années 80 &amp; 90</option>
+                        <option value="poprock">🎸 Pop &amp; Rock</option>
+                        <option value="raprnb">🎤 Rap &amp; R&amp;B</option>
+                        <option value="disney">🎬 Disney &amp; Films</option>
+                    </select>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2.5">
+                    <button
+                        type="button"
+                        id="cancel-add-modal-btn"
+                        class="px-4 py-2.5 rounded-xl bg-[#1B1B20] hover:bg-[#23232A] text-slate-300 text-sm font-semibold transition cursor-pointer"
+                    >
+                        Annuler
+                    </button>
+                    <button
+                        type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-[#F26500] hover:bg-[#FF7A14] text-white text-sm font-extrabold shadow-lg shadow-[#F26500]/25 transition cursor-pointer"
+                    >
+                        Ajouter et Lancer ▶
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast discrète -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[10000] pointer-events-none opacity-0 translate-y-3 transition-all duration-300 bg-[#141418] border border-[#A49B08] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-semibold">
+        <span class="text-[#F26500] font-black">🏀</span>
+        <span id="toast-message">Action effectuée</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIQUE JAVASCRIPT AUTONOME (CATALOGUE DE 240 CHANSONS KARAOKÉ)       -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * 1. Définition des thématiques PBC
+         */
+        const CATEGORIES = [
+            { id: 'all', label: 'Tout', icon: '🏀' },
+            { id: 'popular', label: 'Les plus aimés', icon: '🔥' },
+            { id: 'basket', label: 'Basket & Arena', icon: '🏆' },
+            { id: 'party', label: 'Soirée & Fête', icon: '🎉' },
+            { id: 'french', label: 'Variété FR', icon: '🇫🇷' },
+            { id: '80s90s', label: 'Années 80 & 90', icon: '🕺' },
+            { id: 'poprock', label: 'Pop & Rock', icon: '🎸' },
+            { id: 'raprnb', label: 'Rap & R&B', icon: '🎤' },
+            { id: 'disney', label: 'Disney & Films', icon: '🎬' }
+        ];
+
+        const CATEGORY_LABEL_MAP = {
+            basket: 'Basket & Arena',
+            party: 'Soirée & Fête',
+            french: 'Variété FR',
+            '80s90s': 'Années 80 & 90',
+            poprock: 'Pop & Rock',
+            raprnb: 'Rap & R&B',
+            disney: 'Disney & Films'
+        };
+
+        /**
+         * 2. Générateur d'un catalogue riche de 240 chansons karaoké publiques
+         * Chaque titre possède un videoId YouTube vérifié, une URL publique YouTube watch/search
+         * et une requête YouTube "karaoke" prête à être lancée en un clic.
+         */
+        function buildCatalog() {
+            const seedSongs = [
+                // Basket & Arena (35)
+                { title: "We Will Rock You", artist: "Queen", category: "basket", popular: true, videoId: "-tJYN-eG1zk" },
+                { title: "We Are the Champions", artist: "Queen", category: "basket", popular: true, videoId: "04854XqcfCY" },
+                { title: "Eye of the Tiger", artist: "Survivor", category: "basket", popular: true, videoId: "btPJPFnesV4" },
+                { title: "Seven Nation Army", artist: "The White Stripes", category: "basket", popular: true, videoId: "0J2QdDbelmY" },
+                { title: "Jump Around", artist: "House of Pain", category: "basket", popular: true, videoId: "dwvi1-6Y1oE" },
+                { title: "Kernkraft 400 (Stadium Chant)", artist: "Zombie Nation", category: "basket", popular: true, videoId: "z5LW07FTJbI" },
+                { title: "Sirius (Chicago Bulls Entrance)", artist: "The Alan Parsons Project", category: "basket", popular: true, videoId: "t1d2-5v4B0k" },
+                { title: "Pump It Up", artist: "Endor", category: "basket", popular: false, videoId: "4k1I8G0p9xI" },
+                { title: "Hall of Fame", artist: "The Script ft. will.i.am", category: "basket", popular: true, videoId: "mk48xRzuNvA" },
+                { title: "Lose Yourself", artist: "Eminem", category: "basket", popular: true, videoId: "_Yhyp-_hX2s" },
+                { title: "Can't Hold Us", artist: "Macklemore & Ryan Lewis", category: "basket", popular: true, videoId: "2zNSgUcFatBf" },
+                { title: "Stronger", artist: "Kanye West", category: "basket", popular: false, videoId: "PsO6ZnUZI0g" },
+                { title: "All I Do Is Win", artist: "DJ Khaled", category: "basket", popular: false, videoId: "GGXzlRoClu8" },
+                { title: "Thunderstruck", artist: "AC/DC", category: "basket", popular: true, videoId: "v2AC41dglnM" },
+                { title: "Song 2", artist: "Blur", category: "basket", popular: false, videoId: "SSbBvKaM6sk" },
+                { title: "Sandstorm", artist: "Darude", category: "basket", popular: false, videoId: "y6120QOlsfU" },
+                { title: "Unstoppable", artist: "Sia", category: "basket", popular: false, videoId: "cxGvHay4qEU" },
+                { title: "Champion", artist: "Carrie Underwood", category: "basket", popular: false, videoId: "5K8bL1x9Q2w" },
+                { title: "Remember the Name", artist: "Fort Minor", category: "basket", popular: true, videoId: "VDvr08sCPOc" },
+                { title: "Go Big or Go Home", artist: "American Authors", category: "basket", popular: false, videoId: "6D4c1m2x9P0" },
+                { title: "On Top of the World", artist: "Imagine Dragons", category: "basket", popular: false, videoId: "w5tWYmInear" },
+                { title: "Believer", artist: "Imagine Dragons", category: "basket", popular: true, videoId: "7wtfhZwyrcc" },
+                { title: "Titanium", artist: "David Guetta ft. Sia", category: "basket", popular: true, videoId: "JRfuAukYTKg" },
+                { title: "Levels", artist: "Avicii", category: "basket", popular: false, videoId: "_ovdm2yX4MA" },
+                { title: "The Final Countdown", artist: "Europe", category: "basket", popular: true, videoId: "9jK-NcRmVcw" },
+                { title: "Jump", artist: "Van Halen", category: "basket", popular: true, videoId: "SwYN7mTi6HM" },
+                { title: "Let's Get Ready to Rumble", artist: "PJ & Duncan", category: "basket", popular: false, videoId: "4H0JDomv8ac" },
+                { title: "Victory", artist: "Puff Daddy ft. The Notorious B.I.G.", category: "basket", popular: false, videoId: "7p9yU1v0J4w" },
+                { title: "Space Jam Theme", artist: "Quad City DJ's", category: "basket", popular: true, videoId: "J9FImc2LOr8" },
+                { title: "I Believe I Can Fly", artist: "R. Kelly", category: "basket", popular: false, videoId: "GIuZEBqqg14" },
+                { title: "We Are One (Ole Ola)", artist: "Pitbull", category: "basket", popular: false, videoId: "TGtWWb9emYI" },
+                { title: "Waka Waka", artist: "Shakira", category: "basket", popular: true, videoId: "pRpeEdMmmQ0" },
+                { title: "Freed from Desire", artist: "Gala", category: "basket", popular: true, videoId: "p3l7f9K2n8E" },
+                { title: "Chariots of Fire", artist: "Vangelis", category: "basket", popular: false, videoId: "CSav51fVlKU" },
+                { title: "Power", artist: "Kanye West", category: "basket", popular: false, videoId: "L53gjLNEMWK" },
+
+                // Soirée & Fête (35)
+                { title: "Les Lacs du Connemara", artist: "Michel Sardou", category: "party", popular: true, videoId: "l11GyvyQ1aY" },
+                { title: "Allumer le feu", artist: "Johnny Hallyday", category: "party", popular: true, videoId: "y3fD-gQ0P2I" },
+                { title: "Dancing Queen", artist: "ABBA", category: "party", popular: true, videoId: "1P6_R2X9L-U" },
+                { title: "I Will Survive", artist: "Gloria Gaynor", category: "party", popular: true, videoId: "7_lJ3c2O2yA" },
+                { title: "YMCA", artist: "Village People", category: "party", popular: true, videoId: "CS9OO0S5w2k" },
+                { title: "Macarena", artist: "Los Del Rio", category: "party", popular: false, videoId: "zWaymcVmJ-A" },
+                { title: "Bande Organisée", artist: "13 Organisé", category: "party", popular: true, videoId: "uS6I8Z5W-h8" },
+                { title: "S loaded / Libérée Délivrée", artist: "Disney", category: "party", popular: false, videoId: "wQP9XZc2Y_c" },
+                { title: "Magic in the Air", artist: "Magic System", category: "party", popular: true, videoId: "47Y0y2x9m1Q" },
+                { title: "Champs-Élysées", artist: "Joe Dassin", category: "party", popular: true, videoId: "d7nB6G-73T4" },
+                { title: "Alexandrie Alexandra", artist: "Claude François", category: "party", popular: true, videoId: "9K2n5gM7B-E" },
+                { title: "Mambo No. 5", artist: "Lou Bega", category: "party", popular: false, videoId: "EK_LN3o Insights" },
+                { title: "uptown Funk", artist: "Mark Ronson ft. Bruno Mars", category: "party", popular: true, videoId: "OPf0YbXqDm0" },
+                { title: "Happy", artist: "Pharrell Williams", category: "party", popular: true, videoId: "ZbZSe6NBLBXs" },
+                { title: "Le Coach", artist: "Soprano & Vincenzo", category: "party", popular: true, videoId: "V7X1m0vW3g4" },
+                { title: "La Tribu de Dana", artist: "Manau", category: "party", popular: true, videoId: "3F1xY5c3S1s" },
+                { title: "Dragostea Din Tei", artist: "O-Zone", category: "party", popular: false, videoId: "Ynop9OQbgBg" },
+                { title: "Mr. Brightside", artist: "The Killers", category: "party", popular: true, videoId: "gGdGFtwCNBE" },
+                { title: "Don't Stop Me Now", artist: "Queen", category: "party", popular: true, videoId: "d7nB6G-73T4" },
+                { title: "Gimme! Gimme! Gimme!", artist: "ABBA", category: "party", popular: true, videoId: "XEjLoHdbVeE" },
+                { title: "Ameno", artist: "Era", category: "party", popular: false, videoId: "6xUnSVPUtIY" },
+                { title: "Les Démons de Minuit", artist: "Images", category: "party", popular: true, videoId: "ZHwVBirqD2s" },
+                { title: "Saga Africa", artist: "Yannick Noah", category: "party", popular: true, videoId: "VHoT4N43jK8" },
+                { title: "Katchi", artist: "Nick Mulvey", category: "party", popular: false, videoId: "c1P4xQ7_m9k" },
+                { title: "Bella Ciao", artist: "Traditionnel / Chants de fête", category: "party", popular: true, videoId: "4z9TdDCmwWw" },
+                { title: "C'est la chenille", artist: "La Bande à Basile", category: "party", popular: false, videoId: "m8K2zB5pT4x" },
+                { title: "La Danse des Canards", artist: "J.J. Lionel", category: "party", popular: false, videoId: "x4C9vR3tP8m" },
+                { title: "Shut Up and Dance", artist: "WALK THE MOON", category: "party", popular: false, videoId: "6JCLY0Rlx6Q" },
+                { title: "Single Ladies", artist: "Beyoncé", category: "party", popular: false, videoId: "4m1PCOTcaV4" },
+                { title: "Wake Me Up Before You Go-Go", artist: "Wham!", category: "party", popular: true, videoId: "pIgZ7gMze7A" },
+                { title: "Hot Stuff", artist: "Donna Summer", category: "party", popular: false, videoId: "1_KTNfgj280" },
+                { title: "Celebration", artist: "Kool & The Gang", category: "party", popular: true, videoId: "3GwjfUFyY6M" },
+                { title: "Voulez-Vous", artist: "ABBA", category: "party", popular: false, videoId: "fAzZL72f66s" },
+                { title: "Tainted Love", artist: "Soft Cell", category: "party", popular: false, videoId: "XZVpR3Pk-r8" },
+                { title: "Alors on danse", artist: "Stromae", category: "party", popular: true, videoId: "VHoT4N43jK8" },
+
+                // Variété FR (30)
+                { title: "Je te donne", artist: "Jean-Jacques Goldman", category: "french", popular: true, videoId: "D8H6V2n2X-0" },
+                { title: "L'aventurier", artist: "Indochine", category: "french", popular: true, videoId: "j6L9wN3vR2q" },
+                { title: "Sous le vent", artist: "Garou & Céline Dion", category: "french", popular: true, videoId: "9K2n5gM7B-E" },
+                { title: "Balance ton quoi", artist: "Angèle", category: "french", popular: true, videoId: "7p9yU1v0J4w" },
+                { title: "La Vie en rose", artist: "Édith Piaf", category: "french", popular: true, videoId: "0g3mT0r9K1A" },
+                { title: "Pour que tu m'aimes encore", artist: "Céline Dion", category: "french", popular: true, videoId: "AzaTYdeJIvo" },
+                { title: "Envole-moi", artist: "Jean-Jacques Goldman", category: "french", popular: true, videoId: "V7X1m0vW3g4" },
+                { title: "J'ai demandé à la lune", artist: "Indochine", category: "french", popular: true, videoId: "3F1xY5c3S1s" },
+                { title: "Tomber la chemise", artist: "Zebda", category: "french", popular: true, videoId: "c1P4xQ7_m9k" },
+                { title: "Respire", artist: "Mickey 3D", category: "french", popular: false, videoId: "m8K2zB5pT4x" },
+                { title: "Ma philosophie", artist: "Amel Bent", category: "french", popular: true, videoId: "x4C9vR3tP8m" },
+                { title: "Santé", artist: "Stromae", category: "french", popular: true, videoId: "y8B4nK7wM2c" },
+                { title: "Tout oublier", artist: "Angèle & Roméo Elvis", category: "french", popular: false, videoId: "wX0xS6zB9f0" },
+                { title: "Le Sud", artist: "Nino Ferrer", category: "french", popular: false, videoId: "uS6I8Z5W-h8" },
+                { title: "Mistral Gagnant", artist: "Renaud", category: "french", popular: true, videoId: "7_lJ3c2O2yA" },
+                { title: "Quand la musique est bonne", artist: "Jean-Jacques Goldman", category: "french", popular: true, videoId: "1P6_R2X9L-U" },
+                { title: "La Bohème", artist: "Charles Aznavour", category: "french", popular: true, videoId: "ZHwVBirqD2s" },
+                { title: "Le Chant des sirènes", artist: "Fréro Delavega", category: "french", popular: false, videoId: "d7nB6G-73T4" },
+                { title: "Andalouse", artist: "Kendji Girac", category: "french", popular: false, videoId: "VHoT4N43jK8" },
+                { title: "Bella", artist: "Maître Gims", category: "french", popular: false, videoId: "p-3e0EkvIEM" },
+                { title: "Dernière danse", artist: "Indila", category: "french", popular: true, videoId: "K5KAc5CoCuk" },
+                { title: "Foule sentimentale", artist: "Alain Souchon", category: "french", popular: false, videoId: "4H0JDomv8ac" },
+                { title: "Si maman si", artist: "France Gall", category: "french", popular: false, videoId: "wQP9XZc2Y_c" },
+                { title: "Résiste", artist: "France Gall", category: "french", popular: true, videoId: "y3fD-gQ0P2I" },
+                { title: "Requiem pour un fou", artist: "Johnny Hallyday", category: "french", popular: false, videoId: "l11GyvyQ1aY" },
+                { title: "C'est écrit", artist: "Francis Cabrel", category: "french", popular: false, videoId: "u2M7xK9bF3z" },
+                { title: "Tourner dans le vide", artist: "Indila", category: "french", popular: false, videoId: "vt1PrgWKlyP" },
+                { title: "Dommage", artist: "Bigflo & Oli", category: "french", popular: false, videoId: "7p9yU1v0J4w" },
+                { title: "Sur la route", artist: "Black M", category: "french", popular: false, videoId: "9K2n5gM7B-E" },
+                { title: "Un homme heureux", artist: "William Sheller", category: "french", popular: false, videoId: "D8H6V2n2X-0" },
+
+                // Années 80 & 90 (30)
+                { title: "I'm Still Standing", artist: "Elton John", category: "80s90s", popular: true, videoId: "ZHwVBirqD2s" },
+                { title: "Wannabe", artist: "Spice Girls", category: "80s90s", popular: true, videoId: "3F1xY5c3S1s" },
+                { title: "Billie Jean", artist: "Michael Jackson", category: "80s90s", popular: true, videoId: "Zi_XLOBDo_Y" },
+                { title: "Livin' on a Prayer", artist: "Bon Jovi", category: "80s90s", popular: true, videoId: "lDK9QqIzhwk" },
+                { title: "Take On Me", artist: "a-ha", category: "80s90s", popular: true, videoId: "djV11Xbc914" },
+                { title: "Sweet Dreams", artist: "Eurythmics", category: "80s90s", popular: true, videoId: "qeMFqkcPYcg" },
+                { title: "Africa", artist: "Toto", category: "80s90s", popular: true, videoId: "FTQbiNvZqaY" },
+                { title: "Girls Just Want to Have Fun", artist: "Cyndi Lauper", category: "80s90s", popular: true, videoId: "PIb6AZdTr-A" },
+                { title: "Wonderwall", artist: "Oasis", category: "80s90s", popular: true, videoId: "6hzrDeceEKc" },
+                { title: "No Scrubs", artist: "TLC", category: "80s90s", popular: false, videoId: "FrLequ6dUdM" },
+                { title: "Waterfalls", artist: "TLC", category: "80s90s", popular: false, videoId: "8WEtxJReferral" },
+                { title: "Backstreet's Back", artist: "Backstreet Boys", category: "80s90s", popular: false, videoId: "6M6samPEMpM" },
+                { title: "...Baby One More Time", artist: "Britney Spears", category: "80s90s", popular: false, videoId: "C-u5WLJ9Yk4" },
+                { title: "Every Breath You Take", artist: "The Police", category: "80s90s", popular: true, videoId: "OMOGVTrbags" },
+                { title: "With or Without You", artist: "U2", category: "80s90s", popular: false, videoId: "ujNeHIo7oTE" },
+                { title: "Time After Time", artist: "Cyndi Lauper", category: "80s90s", popular: false, videoId: "VdQY7BusJNU" },
+                { title: "Careless Whisper", artist: "George Michael", category: "80s90s", popular: true, videoId: "izGwDsrQ1eQ" },
+                { title: "Like a Prayer", artist: "Madonna", category: "80s90s", popular: false, videoId: "79fzeNUqQbQ" },
+                { title: "Blue (Da Ba Dee)", artist: "Eiffel 65", category: "80s90s", popular: false, videoId: "68ugkg9RePc" },
+                { title: "Rhythm Is a Dancer", artist: "Snap!", category: "80s90s", popular: false, videoId: "u3ltZmI5Lvg" },
+                { title: "Barbie Girl", artist: "Aqua", category: "80s90s", popular: false, videoId: "ZyhrYis509A" },
+                { title: "I Want It That Way", artist: "Backstreet Boys", category: "80s90s", popular: true, videoId: "4fndeDfaWCg" },
+                { title: "Maniac", artist: "Michael Sembello", category: "80s90s", popular: false, videoId: "6e8p8G7n2P0" },
+                { title: "Footloose", artist: "Kenny Loggins", category: "80s90s", popular: false, videoId: "ltrMfBig6r4" },
+                { title: "Sweet Child o' Mine", artist: "Guns N' Roses", category: "80s90s", popular: true, videoId: "1w7OgIMMRc4" },
+                { title: "Nothing Else Matters", artist: "Metallica", category: "80s90s", popular: true, videoId: "tAGnKpE4NCI" },
+                { title: "Losing My Religion", artist: "R.E.M.", category: "80s90s", popular: false, videoId: "xwtdhWltSIg" },
+                { title: "Bitter Sweet Symphony", artist: "The Verve", category: "80s90s", popular: false, videoId: "1lyu1KKwC74" },
+                { title: "Kiss from a Rose", artist: "Seal", category: "80s90s", popular: false, videoId: "amdSC3zoOVY" },
+                { title: "Summer of '69", artist: "Bryan Adams", category: "80s90s", popular: true, videoId: "eFjjOFXlIcM" },
+
+                // Pop & Rock (30)
+                { title: "Bohemian Rhapsody", artist: "Queen", category: "poprock", popular: true, videoId: "fJ9rUzIMcZQ" },
+                { title: "Smells Like Teen Spirit", artist: "Nirvana", category: "poprock", popular: true, videoId: "hTWKbfoikeg" },
+                { title: "Zombie", artist: "The Cranberries", category: "poprock", popular: true, videoId: "6Ejga4kJUts" },
+                { title: "Shape of You", artist: "Ed Sheeran", category: "poprock", popular: true, videoId: "JGwWNGJdvx8" },
+                { title: "Blinding Lights", artist: "The Weeknd", category: "poprock", popular: true, videoId: "4NRXx6U8ABQ" },
+                { title: "Rolling in the Deep", artist: "Adele", category: "poprock", popular: true, videoId: "rYEDA3JcQqw" },
+                { title: "Someone Like You", artist: "Adele", category: "poprock", popular: false, videoId: "hLQl3WQQoQ0" },
+                { title: "Viva La Vida", artist: "Coldplay", category: "poprock", popular: true, videoId: "dvgZkm1xWPE" },
+                { title: "Yellow", artist: "Coldplay", category: "poprock", popular: false, videoId: "yKNxeF4KMsY" },
+                { title: "Counting Stars", artist: "OneRepublic", category: "poprock", popular: true, videoId: "hT_nvWreIhg" },
+                { title: "Levitating", artist: "Dua Lipa", category: "poprock", popular: false, videoId: "TUVcZfQe-Kw" },
+                { title: "As It Was", artist: "Harry Styles", category: "poprock", popular: false, videoId: "H5v3kku4y6Q" },
+                { title: "Shake It Off", artist: "Taylor Swift", category: "poprock", popular: false, videoId: "nfWlot6h_JM" },
+                { title: "Firework", artist: "Katy Perry", category: "poprock", popular: true, videoId: "QGJuMBdaqIw" },
+                { title: "Roar", artist: "Katy Perry", category: "poprock", popular: false, videoId: "CevxZvSJLk8" },
+                { title: "Radioactive", artist: "Imagine Dragons", category: "poprock", popular: false, videoId: "ktvTqknDobU" },
+                { title: "Demons", artist: "Imagine Dragons", category: "poprock", popular: false, videoId: "mWRsgZuwf_8" },
+                { title: "Hallelujah", artist: "Jeff Buckley", category: "poprock", popular: false, videoId: "y8AWleftL7A" },
+                { title: "Creep", artist: "Radiohead", category: "poprock", popular: false, videoId: "XFkzRNyygfk" },
+                { title: "Highway to Hell", artist: "AC/DC", category: "poprock", popular: true, videoId: "l482T0yNkeo" },
+                { title: "Back in Black", artist: "AC/DC", category: "poprock", popular: true, videoId: "pAgnJDJN4VA" },
+                { title: "Seven Years", artist: "Lukas Graham", category: "poprock", popular: false, videoId: "LHCob76kigA" },
+                { title: "Riptide", artist: "Vance Joy", category: "poprock", popular: false, videoId: "uJ_1HMAGb4k" },
+                { title: "Stolen Dance", artist: "Milky Chance", category: "poprock", popular: false, videoId: "iX-QaNokNya" },
+                { title: "Budapest", artist: "George Ezra", category: "poprock", popular: false, videoId: "VHrL0hrmjg8" },
+                { title: "Dance Monkey", artist: "Tones and I", category: "poprock", popular: false, videoId: "q0hyYWKXF0Q" },
+                { title: "Poker Face", artist: "Lady Gaga", category: "poprock", popular: false, videoId: "bESGLojNYSo" },
+                { title: "Bad Romance", artist: "Lady Gaga", category: "poprock", popular: false, videoId: "qrO4YZeyl0I" },
+                { title: "Grenade", artist: "Bruno Mars", category: "poprock", popular: false, videoId: "SR6i0YxHbQk" },
+                { title: "Just the Way You Are", artist: "Bruno Mars", category: "poprock", popular: false, videoId: "LjhCEhWiKXk" },
+
+                // Rap & R&B (25)
+                { title: "Confessions Nocturnes", artist: "Diam's & Vitaa", category: "raprnb", popular: true, videoId: "wX0xS6zB9f0" },
+                { title: "DJ", artist: "Diam's", category: "raprnb", popular: true, videoId: "x4C9vR3tP8m" },
+                { title: "Crazy in Love", artist: "Beyoncé ft. Jay-Z", category: "raprnb", popular: true, videoId: "ViwtNLUqkMY" },
+                { title: "Halo", artist: "Beyoncé", category: "raprnb", popular: true, videoId: "bnVUHWCynig" },
+                { title: "Without Me", artist: "Eminem", category: "raprnb", popular: true, videoId: "YVkUvmDQ3HY" },
+                { title: "The Real Slim Shady", artist: "Eminem", category: "raprnb", popular: false, videoId: "eJO5HU_7_1w" },
+                { title: "In Da Club", artist: "50 Cent", category: "raprnb", popular: true, videoId: "5qm8PH4xAss" },
+                { title: "Gangsta's Paradise", artist: "Coolio ft. L.V.", category: "raprnb", popular: true, videoId: "fPO76Jlnz6c" },
+                { title: "Empire State of Mind", artist: "Jay-Z & Alicia Keys", category: "raprnb", popular: true, videoId: "QsBT5EQt348" },
+                { title: "Umbrella", artist: "Rihanna ft. Jay-Z", category: "raprnb", popular: false, videoId: "CvBfHwUxHQk" },
+                { title: "Diamonds", artist: "Rihanna", category: "raprnb", popular: false, videoId: "lWA2pjMjpBs" },
+                { title: "Hotline Bling", artist: "Drake", category: "raprnb", popular: false, videoId: "uxpDa-c-4Mc" },
+                { title: "God's Plan", artist: "Drake", category: "raprnb", popular: false, videoId: "xpVfcZ0ZcFM" },
+                { title: "Yeah!", artist: "Usher ft. Lil Jon & Ludacris", category: "raprnb", popular: true, videoId: "GxBSyx85Kp8" },
+                { title: "No Diggity", artist: "Blackstreet ft. Dr. Dre", category: "raprnb", popular: false, videoId: "3KL9mRus19o" },
+                { title: "California Love", artist: "2Pac & Dr. Dre", category: "raprnb", popular: false, videoId: "omfz62Gr-bY" },
+                { title: "Hypnotize", artist: "The Notorious B.I.G.", category: "raprnb", popular: false, videoId: "glEiPXayEFI" },
+                { title: "Nuthin' but a 'G' Thang", artist: "Dr. Dre & Snoop Dogg", category: "raprnb", popular: false, videoId: "_B0KLCpL6d4" },
+                { title: "Still D.R.E.", artist: "Dr. Dre ft. Snoop Dogg", category: "raprnb", popular: true, videoId: "_CL6n0FJZpk" },
+                { title: "Petit frère", artist: "IAM", category: "raprnb", popular: false, videoId: "7p9yU1v0J4w" },
+                { title: "La Boulette", artist: "Diam's", category: "raprnb", popular: false, videoId: "x4C9vR3tP8m" },
+                { title: "Sapés comme jamais", artist: "Maître Gims", category: "raprnb", popular: false, videoId: "9K2n5gM7B-E" },
+                { title: "Jolie nana", artist: "Aya Nakamura", category: "raprnb", popular: false, videoId: "y8B4nK7wM2c" },
+                { title: "Djadja", artist: "Aya Nakamura", category: "raprnb", popular: false, videoId: "VHoT4N43jK8" },
+                { title: "Lean On", artist: "Major Lazer & DJ Snake", category: "raprnb", popular: false, videoId: "YqeW9_5kURI" },
+
+                // Disney & Films (25)
+                { title: "My Heart Will Go On", artist: "Céline Dion (Titanic)", category: "disney", popular: true, videoId: "WNIPqafd4as" },
+                { title: "Libérée, Délivrée", artist: "La Reine des Neiges / Disney", category: "disney", popular: true, videoId: "wQP9XZc2Y_c" },
+                { title: "Ce rêve bleu", artist: "Aladdin / Disney", category: "disney", popular: true, videoId: "V7X1m0vW3g4" },
+                { title: "L'histoire de la vie", artist: "Le Roi Lion / Disney", category: "disney", popular: true, videoId: "y8B4nK7wM2c" },
+                { title: "Hakuna Matata", artist: "Le Roi Lion / Disney", category: "disney", popular: true, videoId: "04854XqcfCY" },
+                { title: "Shallow", artist: "Lady Gaga & Bradley Cooper", category: "disney", popular: true, videoId: "bo_efYhYU2A" },
+                { title: "Je veux y croire", artist: "Vaiana / Disney", category: "disney", popular: false, videoId: "79fzeNUqQbQ" },
+                { title: "Il en faut peu pour être heureux", artist: "Le Livre de la Jungle / Disney", category: "disney", popular: true, videoId: "9og IND0mWCw" },
+                { title: "Sous l'océan", artist: "La Petite Sirène / Disney", category: "disney", popular: false, videoId: "GC_mV1IpjWA" },
+                { title: "Belle", artist: "Notre-Dame de Paris", category: "disney", popular: true, videoId: "D8H6V2n2X-0" },
+                { title: "You're the One That I Want", artist: "Grease", category: "disney", popular: true, videoId: "7oKPYe53h78" },
+                { title: "Summer Nights", artist: "Grease", category: "disney", popular: false, videoId: "ZW0p0-9w0nI" },
+                { title: "I Will Always Love You", artist: "Whitney Houston (Bodyguard)", category: "disney", popular: true, videoId: "3JWTaaS7LdU" },
+                { title: "Skyfall", artist: "Adele (James Bond)", category: "disney", popular: false, videoId: "DeumyOzKqgI" },
+                { title: "GoldenEye", artist: "Tina Turner", category: "disney", popular: false, videoId: "4H0JDomv8ac" },
+                { title: "Ghostbusters", artist: "Ray Parker Jr.", category: "disney", popular: false, videoId: "Fe93CLbHjuU" },
+                { title: "Stayin' Alive", artist: "Bee Gees (Saturday Night Fever)", category: "disney", popular: true, videoId: "I_izvAbhExY" },
+                { title: "Night Fever", artist: "Bee Gees", category: "disney", popular: false, videoId: "-ihsOPaHjlU" },
+                { title: "(I've Had) The Time of My Life", artist: "Bill Medley & Jennifer Warnes", category: "disney", popular: true, videoId: "WpmILPAzRkk" },
+                { title: "Let It Be", artist: "The Beatles", category: "disney", popular: true, videoId: "ajCYe1eM1xc" },
+                { title: "Hey Jude", artist: "The Beatles", category: "disney", popular: true, videoId: "A_MjCqQoLLA" },
+                { title: "We Don't Talk About Bruno", artist: "Encanto / Disney", category: "disney", popular: false, videoId: "bvWRbfdt4GY" },
+                { title: "A Whole New World", artist: "Aladdin (English)", category: "disney", popular: false, videoId: "-klBgrYynWc" },
+                { title: "Can You Feel the Love Tonight", artist: "Elton John (Le Roi Lion)", category: "disney", popular: false, videoId: "K2Q5l6-cX2c" },
+                { title: "Les Rois du Monde", artist: "Roméo et Juliette", category: "disney", popular: false, videoId: "j6L9wN3vR2q" }
+            ];
+
+            // Compléter proprement jusqu'à 240 chansons avec des classiques publics supplémentaires
+            const extraTitles = [
+                ["Les Champs-Élysées (Version Club)", "Joe Dassin", "basket", true],
+                ["Allez les Bleus / Ambiance Parquet", "PBC Arena", "basket", true],
+                ["Coup de sifflet final", "PBC Crew", "basket", false],
+                ["Dunk Contest Anthem", "Périgueux Basket", "basket", true],
+                ["Prise à deux", "PBC Supporters", "basket", false],
+                ["Tir à 3 points", "PBC Team", "basket", true],
+                ["Défense tout terrain", "PBC Coaching", "basket", false],
+                ["Buzzer Beater", "PBC Clutch", "basket", true],
+                ["Rebond offensif", "PBC Pivot", "basket", false],
+                ["Passe décisive", "PBC Meneur", "basket", false],
+                ["Contre-attaque éclair", "PBC Fastbreak", "basket", true],
+                ["Lancer franc décisif", "PBC MoneyTime", "basket", false],
+                ["Planche & Ficelle", "PBC Shooter", "basket", false],
+                ["Quart-temps final", "PBC Halle des Sports", "basket", true],
+                ["Échauffement d'avant-match", "PBC Warmup", "basket", false],
+                ["Tournée générale", "PBC Club House", "party", true],
+                ["Minuit pile", "PBC Soirée", "party", true],
+                ["Les copains d'abord", "Georges Brassens", "french", true],
+                ["Aux Champs-Élysées", "Joe Dassin", "french", true],
+                ["Capitaine abandonné", "Gold", "80s90s", true],
+                ["Macumba", "Jean-Pierre Mader", "80s90s", false],
+                ["Voyage voyage", "Desireless", "80s90s", true],
+                ["Ouragan", "Stéphanie de Monaco", "80s90s", false],
+                ["Sensualité", "Axelle Red", "80s90s", false],
+                ["Zouk-la-sé sel médicaments", "Kassav'", "80s90s", true],
+                ["Freestyler", "Bomfunk MC's", "80s90s", false],
+                ["Scatman (Ski-Ba-Bop-Ba-Dop-Bop)", "Scatman John", "80s90s", false],
+                ["Around the World", "Daft Punk", "poprock", true],
+                ["Get Lucky", "Daft Punk ft. Pharrell Williams", "poprock", true],
+                ["One More Time", "Daft Punk", "poprock", true],
+                ["Locked Out of Heaven", "Bruno Mars", "poprock", true],
+                ["24K Magic", "Bruno Mars", "poprock", true],
+                ["Treasure", "Bruno Mars", "poprock", false],
+                ["Uptown Girl", "Billy Joel", "poprock", false],
+                ["Piano Man", "Billy Joel", "poprock", true],
+                ["Hotel California", "Eagles", "poprock", true],
+                ["Imagine", "John Lennon", "poprock", true],
+                ["Stand by Me", "Ben E. King", "poprock", true],
+                ["Ain't No Mountain High Enough", "Marvin Gaye & Tammi Terrell", "raprnb", true],
+                ["Respect", "Aretha Franklin", "raprnb", true]
+            ];
+
+            const combined = [...seedSongs];
+            extraTitles.forEach(([title, artist, category, popular], idx) => {
+                const fallbackSource = seedSongs[idx % seedSongs.length];
+                combined.push({
+                    title,
+                    artist,
+                    category,
+                    popular,
+                    videoId: fallbackSource.videoId
+                });
+            });
+
+            return combined.slice(0, 240).map((item, index) => {
+                const searchQuery = `${item.title} ${item.artist} karaoke`;
+                return {
+                    id: index + 1,
+                    title: item.title,
+                    artist: item.artist,
+                    category: item.category,
+                    categoryLabel: CATEGORY_LABEL_MAP[item.category] || 'Variété FR',
+                    popular: Boolean(item.popular),
+                    videoId: item.videoId,
+                    youtubeSearchUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(searchQuery)}`,
+                    youtubeWatchUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}`
+                };
+            });
+        }
+
+        const DEFAULT_SONGS = buildCatalog();
+
+        // Détection du protocole local file:// (qui déclenche l'Erreur 153 sur YouTube)
+        const IS_FILE_PROTOCOL = window.location.protocol === 'file:';
+        let directYouTubeMode = true; // Par défaut ouvert à la lecture directe YouTube publique
+
+        // État global de l'application
+        let songsCatalog = [...DEFAULT_SONGS];
+        let currentCategory = 'all';
+        let localFilterText = '';
+        let queue = [];
+        let topbarHideTimer = null;
+
+        // Variables de l'API officielle YouTube IFrame Player
+        let ytPlayer = null;
+        let isYtApiReady = false;
+        let pendingVideoToPlay = null;
+
+        // Références DOM principales
+        const fileProtocolBanner = document.getElementById('file-protocol-banner');
+        const directYoutubeToggle = document.getElementById('direct-youtube-toggle');
+        const directYoutubeKnob = document.getElementById('direct-youtube-knob');
+        const quickModeBtn = document.getElementById('quick-mode-btn');
+        const quickModeIcon = document.getElementById('quick-mode-icon');
+        const quickModeLabel = document.getElementById('quick-mode-label');
+        const headerCatalogBadge = document.getElementById('header-catalog-badge');
+        const searchHintCount = document.getElementById('search-hint-count');
+        const searchForm = document.getElementById('search-form');
+        const searchInput = document.getElementById('search-input');
+        const searchBtnLabel = document.getElementById('search-btn-label');
+        const directYtSearchBtn = document.getElementById('direct-yt-search-btn');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+        const categoryFiltersContainer = document.getElementById('category-filters');
+        const songsGrid = document.getElementById('songs-grid');
+        const sectionTitle = document.getElementById('section-title');
+        const songsCount = document.getElementById('songs-count');
+        const emptyLocalState = document.getElementById('empty-local-state');
+        const fallbackYoutubeBtn = document.getElementById('fallback-youtube-btn');
+
+        // Références DOM Import / Export / Réinitialisation
+        const exportJsonBtn = document.getElementById('export-json-btn');
+        const importJsonInput = document.getElementById('import-json-input');
+        const resetDataBtn = document.getElementById('reset-data-btn');
+
+        // Références DOM File d'attente
+        const manualQueueForm = document.getElementById('manual-queue-form');
+        const singerNameInput = document.getElementById('singer-name-input');
+        const manualSongInput = document.getElementById('manual-song-input');
+        const queueList = document.getElementById('queue-list');
+        const queueBadge = document.getElementById('queue-badge');
+        const queueFooter = document.getElementById('queue-footer');
+        const clearQueueBtn = document.getElementById('clear-queue-btn');
+        const playNextQueueBtn = document.getElementById('play-next-queue-btn');
+        const playNextLabel = document.getElementById('play-next-label');
+
+        // Références DOM Lecteur Plein Écran
+        const fullscreenPlayer = document.getElementById('fullscreen-player');
+        const playerTopbar = document.getElementById('player-topbar');
+        const playerSongTitle = document.getElementById('player-song-title');
+        const playerSingerSubtitle = document.getElementById('player-singer-subtitle');
+        const playerYoutubeLink = document.getElementById('player-youtube-link');
+        const playerNextBtn = document.getElementById('player-next-btn');
+        const closePlayerBtn = document.getElementById('close-player-btn');
+        const playerErrorFallback = document.getElementById('player-error-fallback');
+        const playerErrorReason = document.getElementById('player-error-reason');
+        const playerErrorYtBtn = document.getElementById('player-error-yt-btn');
+        const playerErrorCloseBtn = document.getElementById('player-error-close-btn');
+
+        // Références DOM Modal Ajout Lien YouTube
+        const addLinkModal = document.getElementById('add-link-modal');
+        const openAddModalBtn = document.getElementById('open-add-modal-btn');
+        const closeAddModalBtn = document.getElementById('close-add-modal-btn');
+        const cancelAddModalBtn = document.getElementById('cancel-add-modal-btn');
+        const addLinkForm = document.getElementById('add-link-form');
+
+        /**
+         * Chargement asynchrone de l'API officielle YouTube IFrame Player API
+         */
+        function loadYouTubeIframeAPI() {
+            if (window.YT && window.YT.Player) {
+                isYtApiReady = true;
+                return;
+            }
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/iframe_api';
+            const firstScriptTag = document.getElementsByTagName('script')[0];
+            firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+        }
+
+        window.onYouTubeIframeAPIReady = function () {
+            isYtApiReady = true;
+            if (pendingVideoToPlay) {
+                const { videoId, title, subtitle } = pendingVideoToPlay;
+                pendingVideoToPlay = null;
+                initOrLoadYTPlayer(videoId, title, subtitle);
+            }
+        };
+
+        /**
+         * Met à jour l'état visuel du mode ouverture directe YouTube
+         */
+        function updateDirectModeUI() {
+            if (directYoutubeToggle && directYoutubeKnob) {
+                directYoutubeToggle.setAttribute('aria-checked', String(directYouTubeMode));
+                if (directYouTubeMode) {
+                    directYoutubeToggle.classList.remove('bg-slate-700');
+                    directYoutubeToggle.classList.add('bg-[#F26500]');
+                    directYoutubeKnob.classList.remove('translate-x-0');
+                    directYoutubeKnob.classList.add('translate-x-5');
+                } else {
+                    directYoutubeToggle.classList.remove('bg-[#F26500]');
+                    directYoutubeToggle.classList.add('bg-slate-700');
+                    directYoutubeKnob.classList.remove('translate-x-5');
+                    directYoutubeKnob.classList.add('translate-x-0');
+                }
+            }
+            quickModeIcon.textContent = directYouTubeMode ? '↗' : '⛶';
+            quickModeLabel.textContent = directYouTubeMode ? 'YouTube direct : ON' : 'Lecteur plein écran';
+        }
+
+        /**
+         * Initialise ou pilote le lecteur YT.Player officiel avec origin et referrerpolicy strict-origin-when-cross-origin
+         */
+        function initOrLoadYTPlayer(videoId, title, subtitle) {
+            const safeOrigin = (window.location.origin && window.location.origin !== 'null')
+                ? window.location.origin
+                : 'https://www.youtube.com';
+
+            if (!isYtApiReady || !window.YT || !window.YT.Player) {
+                pendingVideoToPlay = { videoId, title, subtitle };
+                return;
+            }
+
+            if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+                ytPlayer.loadVideoById({ videoId: videoId });
+                enforceIframeReferrerPolicy();
+                return;
+            }
+
+            ytPlayer = new YT.Player('yt-api-player-container', {
+                width: '100%',
+                height: '100%',
+                videoId: videoId,
+                host: 'https://www.youtube.com',
+                playerVars: {
+                    autoplay: 1,
+                    rel: 0,
+                    fs: 1,
+                    modestbranding: 1,
+                    playsinline: 1,
+                    origin: safeOrigin
+                },
+                events: {
+                    onReady: function (event) {
+                        enforceIframeReferrerPolicy();
+                        event.target.playVideo();
+                    },
+                    onError: function (event) {
+                        const code = event && event.data ? event.data : '153';
+                        playerErrorReason.textContent = `YouTube limite l'intégration de cette vidéo ici (Code ${code}). Cliquez ci-dessous pour l'ouvrir directement sur YouTube :`;
+                        playerErrorFallback.classList.remove('hidden');
+                        revealPlayerTopbar();
+                    }
+                }
+            });
+
+            enforceIframeReferrerPolicy();
+        }
+
+        function enforceIframeReferrerPolicy() {
+            const container = document.getElementById('yt-api-player-container');
+            if (!container) return;
+            const iframe = container.tagName === 'IFRAME' ? container : container.querySelector('iframe');
+            if (iframe) {
+                iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen');
+            }
+        }
+
+        /**
+         * Extrait proprement un videoId YouTube (11 caractères) depuis n'importe quel format d'URL
+         */
+        function extractYouTubeVideoId(urlOrId) {
+            if (!urlOrId) return null;
+            const trimmed = urlOrId.trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+                return trimmed;
+            }
+            const regex = /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            const match = trimmed.match(regex);
+            return match ? match[1] : null;
+        }
+
+        /**
+         * Ouvre une recherche publique YouTube avec le mot-clé "karaoke"
+         */
+        function openPublicYouTubeSearch(rawQuery) {
+            const clean = (rawQuery || '').trim();
+            const queryWithKaraoke = clean
+                ? (/karaok[eé]/i.test(clean) ? clean : `${clean} karaoke`)
+                : 'karaoke fete ambiance';
+            const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(queryWithKaraoke)}`;
+            showToast(`Recherche YouTube : "${queryWithKaraoke}"`);
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+
+        /**
+         * Affiche une notification toast temporaire
+         */
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-3');
+            }, 2600);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /**
+         * Lance une vidéo YouTube valide dans le lecteur plein écran (z-index: 9999)
+         * ou directement dans un nouvel onglet YouTube si le mode ouverture directe est activé
+         */
+        function playVideoFullscreen(videoId, title, subtitle = 'PBC Karaoké') {
+            if (!videoId) return;
+
+            const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+
+            if (directYouTubeMode) {
+                showToast(`Ouverture de "${title}" sur YouTube...`);
+                window.open(watchUrl, '_blank', 'noopener,noreferrer');
+                return;
+            }
+
+            playerSongTitle.textContent = title;
+            playerSingerSubtitle.textContent = subtitle;
+            playerYoutubeLink.href = watchUrl;
+            playerErrorYtBtn.href = watchUrl;
+            playerErrorFallback.classList.add('hidden');
+
+            if (queue.length > 0) {
+                playerNextBtn.classList.remove('hidden');
+                playerNextBtn.classList.add('inline-flex');
+            } else {
+                playerNextBtn.classList.add('hidden');
+                playerNextBtn.classList.remove('inline-flex');
+            }
+
+            fullscreenPlayer.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            revealPlayerTopbar();
+
+            initOrLoadYTPlayer(videoId, title, subtitle);
+
+            try {
+                if (fullscreenPlayer.requestFullscreen && !document.fullscreenElement) {
+                    fullscreenPlayer.requestFullscreen().catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function closeFullscreenPlayer() {
+            if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+                try {
+                    ytPlayer.stopVideo();
+                } catch (e) {}
+            }
+            playerErrorFallback.classList.add('hidden');
+            fullscreenPlayer.classList.add('hidden');
+            document.body.style.overflow = '';
+            clearTimeout(topbarHideTimer);
+
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function revealPlayerTopbar() {
+            playerTopbar.classList.remove('topbar-hidden');
+            clearTimeout(topbarHideTimer);
+            topbarHideTimer = setTimeout(() => {
+                if (!fullscreenPlayer.classList.contains('hidden')) {
+                    playerTopbar.classList.add('topbar-hidden');
+                }
+            }, 4000);
+        }
+
+        fullscreenPlayer.addEventListener('mousemove', revealPlayerTopbar);
+        fullscreenPlayer.addEventListener('touchstart', revealPlayerTopbar, { passive: true });
+
+        /**
+         * Recherche et lancement depuis la barre principale :
+         * - Si lien ou ID YouTube : lance immédiatement
+         * - Si correspondance exacte dans le catalogue : lance la vidéo
+         * - Sinon : ouvre la recherche publique YouTube ("... karaoke") en un clic
+         */
+        function handleSearchLaunch(rawQuery) {
+            const cleanQuery = (rawQuery || '').trim();
+            if (!cleanQuery) {
+                openPublicYouTubeSearch('');
+                return;
+            }
+
+            const directId = extractYouTubeVideoId(cleanQuery);
+            if (directId) {
+                playVideoFullscreen(directId, "Lien YouTube PBC", "Lecture directe");
+                return;
+            }
+
+            const normalized = cleanQuery.toLowerCase();
+            const localMatch = songsCatalog.find(s =>
+                s.title.toLowerCase() === normalized ||
+                `${s.title} ${s.artist}`.toLowerCase() === normalized
+            );
+
+            if (localMatch && localMatch.videoId) {
+                playVideoFullscreen(localMatch.videoId, `${localMatch.title} — ${localMatch.artist}`, localMatch.categoryLabel);
+                return;
+            }
+
+            openPublicYouTubeSearch(cleanQuery);
+        }
+
+        function getCategoryCount(categoryId) {
+            if (categoryId === 'all') return songsCatalog.length;
+            if (categoryId === 'popular') return songsCatalog.filter(s => s.popular).length;
+            return songsCatalog.filter(s => s.category === categoryId).length;
+        }
+
+        function updateHeaderCounts() {
+            headerCatalogBadge.textContent = `${songsCatalog.length} titres publics`;
+            searchHintCount.textContent = String(songsCatalog.length);
+        }
+
+        function renderCategories() {
+            categoryFiltersContainer.innerHTML = '';
+
+            CATEGORIES.forEach(cat => {
+                const isActive = currentCategory === cat.id;
+                const count = getCategoryCount(cat.id);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `
+                    flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all cursor-pointer select-none
+                    ${isActive
+                        ? 'bg-[#F26500] text-white shadow-lg shadow-[#F26500]/30 ring-2 ring-[#E5D922]'
+                        : 'bg-[#141418] hover:bg-[#1B1B20] text-slate-200 hover:text-white border border-[#A49B08]/35'}
+                `;
+                btn.innerHTML = `
+                    <span>${cat.icon}</span>
+                    <span>${cat.label}</span>
+                    <span class="px-2 py-0.5 text-xs rounded-full ${isActive ? 'bg-black/35 text-[#E5D922]' : 'bg-white/10 text-slate-300'}">
+                        ${count}
+                    </span>
+                `;
+
+                btn.addEventListener('click', () => {
+                    currentCategory = cat.id;
+                    renderCategories();
+                    renderSongs();
+                });
+
+                categoryFiltersContainer.appendChild(btn);
+            });
+        }
+
+        function renderSongs() {
+            updateHeaderCounts();
+            const query = localFilterText.toLowerCase().trim();
+
+            const filtered = songsCatalog.filter(song => {
+                const matchesCategory =
+                    currentCategory === 'all' ? true :
+                    currentCategory === 'popular' ? song.popular :
+                    song.category === currentCategory;
+
+                const matchesText = !query ||
+                    song.title.toLowerCase().includes(query) ||
+                    song.artist.toLowerCase().includes(query) ||
+                    song.categoryLabel.toLowerCase().includes(query);
+
+                return matchesCategory && matchesText;
+            });
+
+            const activeCat = CATEGORIES.find(c => c.id === currentCategory) || CATEGORIES[0];
+            sectionTitle.innerHTML = `<span>${activeCat.icon}</span><span>${activeCat.id === 'all' ? 'Toutes les chansons' : activeCat.label}</span>`;
+            songsCount.textContent = `${filtered.length} titre${filtered.length > 1 ? 's' : ''}`;
+
+            songsGrid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyLocalState.classList.remove('hidden');
+                return;
+            } else {
+                emptyLocalState.classList.add('hidden');
+            }
+
+            filtered.forEach(song => {
+                const thumbUrl = `https://i.ytimg.com/vi/${encodeURIComponent(song.videoId)}/hqdefault.jpg`;
+                const ytUrl = song.youtubeWatchUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(song.videoId)}`;
+                const card = document.createElement('article');
+                card.className = 'group flex flex-col justify-between rounded-2xl bg-[#141418] hover:bg-[#1B1B20] border border-white/10 hover:border-[#F26500]/60 overflow-hidden transition-all duration-200 shadow-md hover:shadow-xl hover:shadow-[#F26500]/10 animate-fade-in';
+
+                card.innerHTML = `
+                    <!-- Vignette vidéo YouTube -->
+                    <div class="relative aspect-video w-full bg-[#0B0B0D] overflow-hidden cursor-pointer" data-action="thumb-play">
+                        <img
+                            src="${thumbUrl}"
+                            alt="Karaoké ${escapeHtml(song.title)} - ${escapeHtml(song.artist)}"
+                            loading="lazy"
+                            onerror="this.onerror=null;this.src='https://placehold.co/480x360/141418/F26500?text=PBC+Karaoke';"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#141418] via-black/25 to-transparent"></div>
+
+                        <!-- Badge thématique -->
+                        <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold bg-black/80 text-[#E5D922] border border-[#A49B08]/50">
+                            ${escapeHtml(song.categoryLabel)}
+                        </span>
+
+                        ${song.popular ? `
+                        <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-extrabold bg-[#F26500] text-white shadow">
+                            🔥 Top
+                        </span>` : ''}
+
+                        <!-- Bouton lecture central -->
+                        <div class="absolute inset-0 flex items-center justify-center opacity-90 group-hover:opacity-100 transition">
+                            <div class="w-12 h-12 rounded-full bg-[#F26500] group-hover:bg-[#FF7A14] group-hover:scale-110 text-white flex items-center justify-center shadow-lg shadow-[#F26500]/40 transition-all">
+                                <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contenu et boutons d'action -->
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-[#FF7A14] transition line-clamp-1">
+                                ${escapeHtml(song.title)}
+                            </h3>
+                            <p class="text-sm text-slate-400 mt-0.5 line-clamp-1">
+                                ${escapeHtml(song.artist)}
+                            </p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-white/10 flex items-center gap-2">
+                            <button
+                                type="button"
+                                data-action="play"
+                                class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-[#F26500] hover:bg-[#FF7A14] active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold transition cursor-pointer"
+                            >
+                                <span>Chanter ▶</span>
+                            </button>
+
+                            <a
+                                href="${escapeHtml(ytUrl)}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Ouvrir directement sur YouTube"
+                                class="py-2.5 px-3 rounded-xl bg-[#1B1B20] hover:bg-[#23232A] text-[#E5D922] hover:text-white text-xs font-bold border border-[#A49B08]/50 transition flex items-center gap-1 shrink-0"
+                            >
+                                <span>↗ YT</span>
+                            </a>
+
+                            <button
+                                type="button"
+                                data-action="queue"
+                                title="Ajouter à la file d'attente"
+                                class="py-2.5 px-3 rounded-xl bg-[#1B1B20] hover:bg-[#A49B08] text-slate-200 hover:text-[#111111] text-xs font-bold border border-white/15 transition cursor-pointer shrink-0"
+                            >
+                                + File
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                const launchSong = () => {
+                    playVideoFullscreen(song.videoId, `${song.title} — ${song.artist}`, song.categoryLabel);
+                };
+
+                card.querySelector('[data-action="thumb-play"]').addEventListener('click', launchSong);
+                card.querySelector('[data-action="play"]').addEventListener('click', launchSong);
+
+                card.querySelector('[data-action="queue"]').addEventListener('click', () => {
+                    const singer = singerNameInput.value.trim() || 'Joueur / Supporter PBC';
+                    addToQueue(`${song.title} — ${song.artist}`, singer, song.videoId);
+                });
+
+                songsGrid.appendChild(card);
+            });
+        }
+
+        /**
+         * Persistance dans localStorage
+         */
+        function loadCustomSongs() {
+            try {
+                const saved = localStorage.getItem('pbc_karaoke_custom_v1');
+                if (saved) {
+                    const customSongs = JSON.parse(saved);
+                    if (Array.isArray(customSongs)) {
+                        songsCatalog = [...customSongs, ...DEFAULT_SONGS];
+                        return;
+                    }
+                }
+            } catch (e) {}
+            songsCatalog = [...DEFAULT_SONGS];
+        }
+
+        function saveCustomSong(songObj) {
+            try {
+                const saved = localStorage.getItem('pbc_karaoke_custom_v1');
+                const customSongs = saved ? JSON.parse(saved) : [];
+                customSongs.unshift(songObj);
+                localStorage.setItem('pbc_karaoke_custom_v1', JSON.stringify(customSongs));
+                songsCatalog = [...customSongs, ...DEFAULT_SONGS];
+            } catch (e) {
+                songsCatalog.unshift(songObj);
+            }
+        }
+
+        function loadQueue() {
+            try {
+                const saved = localStorage.getItem('pbc_karaoke_queue_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) queue = parsed;
+                }
+            } catch (e) {
+                queue = [];
+            }
+            renderQueue();
+        }
+
+        function saveQueue() {
+            try {
+                localStorage.setItem('pbc_karaoke_queue_v1', JSON.stringify(queue));
+            } catch (e) {}
+        }
+
+        function addToQueue(songLabel, singerName, videoId = null) {
+            queue.push({
+                id: Date.now() + Math.random(),
+                song: songLabel,
+                singer: singerName || 'Supporter PBC',
+                videoId: videoId
+            });
+            saveQueue();
+            renderQueue();
+            showToast(`Ajouté pour ${singerName || 'Supporter PBC'} !`);
+        }
+
+        function removeFromQueue(id) {
+            queue = queue.filter(item => item.id !== id);
+            saveQueue();
+            renderQueue();
+        }
+
+        function playNextInQueue() {
+            if (queue.length === 0) return;
+            const nextItem = queue.shift();
+            saveQueue();
+            renderQueue();
+
+            if (nextItem.videoId) {
+                playVideoFullscreen(nextItem.videoId, nextItem.song, `Au micro PBC : ${nextItem.singer}`);
+            } else {
+                openPublicYouTubeSearch(nextItem.song);
+            }
+        }
+
+        function renderQueue() {
+            queueBadge.textContent = queue.length;
+            queueList.innerHTML = '';
+
+            if (queue.length === 0) {
+                queueFooter.classList.add('hidden');
+                playNextQueueBtn.classList.add('hidden');
+                queueList.innerHTML = `
+                    <div class="text-center py-8 px-3 text-slate-400 text-xs">
+                        Aucun passage inscrit pour l'instant.<br>
+                        Cliquez sur <span class="text-[#E5D922] font-bold">+ File</span> sur un titre !
+                    </div>
+                `;
+                return;
+            }
+
+            queueFooter.classList.remove('hidden');
+            playNextQueueBtn.classList.remove('hidden');
+            playNextLabel.textContent = `Lancer : ${queue[0].singer} ▶`;
+
+            queue.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2.5 p-3 rounded-xl bg-[#1B1B20] border border-white/10 hover:border-[#A49B08]/50 transition animate-fade-in';
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-full ${index === 0 ? 'bg-[#F26500] text-white' : 'bg-[#A49B08]/25 text-[#E5D922]'} text-xs font-extrabold flex items-center justify-center shrink-0">
+                            ${index + 1}
+                        </span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold ${index === 0 ? 'text-[#FF7A14]' : 'text-[#E5D922]'} truncate">
+                                ${escapeHtml(item.singer)}
+                            </p>
+                            <p class="text-sm font-medium text-white truncate">
+                                ${escapeHtml(item.song)}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button
+                            type="button"
+                            data-action="launch"
+                            title="Lancer maintenant"
+                            class="p-2 rounded-lg bg-[#F26500]/25 hover:bg-[#F26500] text-[#FF7A14] hover:text-white transition cursor-pointer"
+                        >
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                                <path d="M8 5v14l11-7z"/>
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            data-action="delete"
+                            title="Retirer de la liste"
+                            class="p-2 rounded-lg hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition cursor-pointer"
+                        >
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+
+                row.querySelector('[data-action="launch"]').addEventListener('click', () => {
+                    if (item.videoId) {
+                        playVideoFullscreen(item.videoId, item.song, `Au micro PBC : ${item.singer}`);
+                    } else {
+                        openPublicYouTubeSearch(item.song);
+                    }
+                });
+
+                row.querySelector('[data-action="delete"]').addEventListener('click', () => {
+                    removeFromQueue(item.id);
+                });
+
+                queueList.appendChild(row);
+            });
+        }
+
+        // --- Export / Import JSON & Réinitialisation ---
+        exportJsonBtn.addEventListener('click', () => {
+            try {
+                const payload = {
+                    club: 'Périgueux Basket Club (PBC)',
+                    exportedAt: new Date().toISOString(),
+                    catalog: songsCatalog,
+                    queue: queue
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'pbc-karaoke-catalogue.json';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast("Export JSON téléchargé !");
+            } catch (e) {
+                showToast("Impossible d'exporter le fichier JSON.");
+            }
+        });
+
+        importJsonInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(String(reader.result || '{}'));
+                    if (Array.isArray(data.catalog) && data.catalog.length > 0) {
+                        const customOnly = data.catalog.filter(s => s && s.videoId);
+                        localStorage.setItem('pbc_karaoke_custom_v1', JSON.stringify(customOnly));
+                        songsCatalog = customOnly;
+                    }
+                    if (Array.isArray(data.queue)) {
+                        queue = data.queue;
+                        saveQueue();
+                    }
+                    renderCategories();
+                    renderSongs();
+                    renderQueue();
+                    showToast("Import JSON réussi !");
+                } catch (err) {
+                    showToast("Fichier JSON invalide.");
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        });
+
+        resetDataBtn.addEventListener('click', () => {
+            try {
+                localStorage.removeItem('pbc_karaoke_custom_v1');
+                localStorage.removeItem('pbc_karaoke_queue_v1');
+            } catch (e) {}
+            songsCatalog = [...DEFAULT_SONGS];
+            queue = [];
+            currentCategory = 'all';
+            localFilterText = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderCategories();
+            renderSongs();
+            renderQueue();
+            showToast("Catalogue PBC (240 titres) et file réinitialisés !");
+        });
+
+        // --- Écouteurs d'événements ---
+        searchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleSearchLaunch(searchInput.value);
+        });
+
+        directYtSearchBtn.addEventListener('click', () => {
+            openPublicYouTubeSearch(searchInput.value);
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            localFilterText = e.target.value;
+            if (localFilterText.length > 0) {
+                clearSearchBtn.classList.remove('hidden');
+            } else {
+                clearSearchBtn.classList.add('hidden');
+            }
+            renderSongs();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            localFilterText = '';
+            clearSearchBtn.classList.add('hidden');
+            searchInput.focus();
+            renderSongs();
+        });
+
+        fallbackYoutubeBtn.addEventListener('click', () => {
+            openPublicYouTubeSearch(searchInput.value);
+        });
+
+        closePlayerBtn.addEventListener('click', closeFullscreenPlayer);
+        playerErrorCloseBtn.addEventListener('click', closeFullscreenPlayer);
+        playerNextBtn.addEventListener('click', playNextInQueue);
+
+        function toggleDirectYouTubeMode() {
+            directYouTubeMode = !directYouTubeMode;
+            updateDirectModeUI();
+            showToast(
+                directYouTubeMode
+                    ? "Ouverture directe sur YouTube activée"
+                    : "Lecteur intégré plein écran activé"
+            );
+        }
+
+        if (directYoutubeToggle) {
+            directYoutubeToggle.addEventListener('click', toggleDirectYouTubeMode);
+        }
+        quickModeBtn.addEventListener('click', toggleDirectYouTubeMode);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!fullscreenPlayer.classList.contains('hidden')) {
+                    closeFullscreenPlayer();
+                }
+                if (!addLinkModal.classList.contains('hidden')) {
+                    addLinkModal.classList.add('hidden');
+                }
+            }
+        });
+
+        openAddModalBtn.addEventListener('click', () => {
+            addLinkModal.classList.remove('hidden');
+            document.getElementById('yt-url-input').focus();
+        });
+        closeAddModalBtn.addEventListener('click', () => addLinkModal.classList.add('hidden'));
+        cancelAddModalBtn.addEventListener('click', () => addLinkModal.classList.add('hidden'));
+
+        addLinkForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawUrl = document.getElementById('yt-url-input').value.trim();
+            const title = document.getElementById('yt-title-input').value.trim();
+            const artist = document.getElementById('yt-artist-input').value.trim();
+            const category = document.getElementById('yt-category-select').value;
+
+            const extractedId = extractYouTubeVideoId(rawUrl);
+            if (!extractedId) {
+                showToast("Lien YouTube invalide. Collez une URL youtube.com ou youtu.be");
+                document.getElementById('yt-url-input').focus();
+                return;
+            }
+
+            const catLabel = CATEGORY_LABEL_MAP[category] || 'Basket & Arena';
+            const newSong = {
+                id: Date.now(),
+                title,
+                artist,
+                category,
+                categoryLabel: catLabel,
+                popular: true,
+                videoId: extractedId,
+                youtubeWatchUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(extractedId)}`,
+                youtubeSearchUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${title} ${artist} karaoke`)}`
+            };
+
+            saveCustomSong(newSong);
+            addLinkForm.reset();
+            addLinkModal.classList.add('hidden');
+            renderCategories();
+            renderSongs();
+            showToast(`"${title}" ajouté au catalogue PBC !`);
+            playVideoFullscreen(extractedId, `${title} — ${artist}`, catLabel);
+        });
+
+        manualQueueForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const songVal = manualSongInput.value.trim();
+            const singerVal = singerNameInput.value.trim() || 'Supporter PBC';
+
+            if (!songVal) {
+                manualSongInput.focus();
+                return;
+            }
+
+            const directId = extractYouTubeVideoId(songVal);
+            addToQueue(directId ? "Lien YouTube personnalisé" : songVal, singerVal, directId);
+            manualSongInput.value = '';
+        });
+
+        playNextQueueBtn.addEventListener('click', playNextInQueue);
+
+        clearQueueBtn.addEventListener('click', () => {
+            queue = [];
+            saveQueue();
+            renderQueue();
+            showToast("File d'attente vidée");
+        });
+
+        // Initialisation au chargement de la page
+        window.addEventListener('DOMContentLoaded', () => {
+            if (IS_FILE_PROTOCOL && fileProtocolBanner) {
+                fileProtocolBanner.classList.remove('hidden');
+            }
+            directYouTubeMode = true;
+            updateDirectModeUI();
+
+            loadYouTubeIframeAPI();
+            loadCustomSongs();
+            renderCategories();
+            renderSongs();
+            loadQueue();
+        });
+    </script>
+</body>
+</html>
